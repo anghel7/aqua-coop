@@ -1,0 +1,56 @@
+:host{display:block;min-height:100vh;color:#173b46;font-family:Arial,sans-serif}
+.home-page{min-height:100vh;background:#f7faf8}
+.header-inner,.hero-content,.help-inner{width:min(calc(100% - 40px),1320px);margin:auto}
+.site-header{position:relative;z-index:2;background:#fff}
+.header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:48px;height:48px;display:grid;place-content:center;flex:none;border:2px solid #cce5dc;border-radius:50%;background:#eaf6f1;color:#087b61;font-size:.66rem;font-weight:800;line-height:1.1;text-align:center}
+.brand-copy{display:grid;gap:4px}
+.brand-copy strong{color:#0c4052;font-size:clamp(.94rem,1.5vw,1.14rem)}
+.brand-copy span{color:#4a686f;font-size:clamp(.7rem,1vw,.83rem)}
+.header-actions{display:flex;align-items:center;gap:7px}
+.button,.leak-action,.whatsapp-button{font:inherit;font-weight:700;cursor:pointer}
+.button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border:1px solid transparent;border-radius:9px;line-height:1.2;text-align:center;text-decoration:none}
+.button:focus-visible,.leak-action:focus-visible,.whatsapp-button:focus-visible{outline:3px solid #f1b83d;outline-offset:3px}
+.button--connection{border-color:#d6e5df;background:#fff;color:#355c5c;font-size:.77rem}
+.connection-dot,.eyebrow span{width:8px;height:8px;flex:none;border-radius:50%;background:#28a778}
+.button--account{border-color:#b7d1c8;background:#fff;color:#124e50;font-size:.85rem}
+.button--account small{font-size:.84em}
+.button-mark,.alert-mark{width:25px;height:25px;display:inline-grid;flex:none;place-items:center;border-radius:50%;background:#eaf6f1;color:#087b61;font-weight:800}
+.button--report{border-color:#edc9c4;background:#fff8f7;color:#96352e;font-size:.85rem}
+.alert-mark{background:#ffebe8;color:#a52e27;font-size:1.05rem}
+.offline-banner{min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 12px;background:#ffefb8;color:#493900;font-size:.9rem;text-align:center}
+.offline-banner .alert-mark{background:#f1c84d;color:#493900}
+.hero{position:relative;min-height:500px;display:grid;align-items:center;overflow:hidden;background:linear-gradient(120deg,#123f54,#075b6c 58%,#08765f)}
+.hero-image-placeholder{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#0a232e38)}
+.hero-image-placeholder span{position:absolute;top:17px;right:18px;padding:5px 8px;border:1px dashed #ffffff70;border-radius:5px;color:#ffffffc7;font-size:.73rem}
+.hero-content{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,420px);align-items:center;gap:clamp(22px,5vw,64px);padding:44px 0 52px}
+.hero-copy{max-width:680px;color:#fff}
+.eyebrow,.card-eyebrow,.help-kicker{margin:0;font-size:.73rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:8px;color:#b9e8d9}
+.hero h1{margin:16px 0;color:#fff;font-size:clamp(2.3rem,5vw,3.9rem);letter-spacing:-.04em;line-height:1.08}
+.hero h1 span{display:block;margin-top:6px;color:#c3e8df;font-size:.6em;font-weight:600;line-height:1.2}
+.hero-description{max-width:530px;margin:0;color:#f3fbf9;font-size:clamp(1.05rem,1.5vw,1.2rem);line-height:1.55}
+.query-card{padding:25px;border:1px solid #ffffff90;border-radius:15px;background:#fff}
+.card-eyebrow{margin-bottom:5px;color:#087b61;font-size:.67rem}
+.query-card h2{margin:0;color:#123f4a;font-size:1.28rem;line-height:1.25}
+.query-card__intro{margin:16px 0 13px;color:#536e75;font-size:.92rem;line-height:1.4}
+.query-card label{display:block;margin-bottom:7px;color:#183f49;font-size:.93rem;font-weight:700}
+.query-card input{width:100%;min-height:53px;padding:10px 11px;border:1.5px solid #9dbbb9;border-radius:8px;outline:0;background:#fff;color:#123f4a;font:inherit;font-size:.9rem}
+.query-card input::placeholder{color:#647a7d;opacity:1}
+.query-card input:focus-visible{border-color:#087b61;box-shadow:0 0 0 3px #087b612e}
+.button--primary{width:100%;min-height:53px;margin-top:13px;padding:9px;background:#087b61;color:#fff;font-size:.93rem}
+.search-mark{font-size:1.25rem;line-height:1}
+.help-inner{display:flex;align-items:center;justify-content:space-between;gap:26px;padding:44px 0 52px}
+.help-copy{max-width:460px}
+.help-kicker{color:#087b61;font-size:.7rem}
+.help-copy h2{margin:7px 0;color:#143f4b;font-size:clamp(1.5rem,2.4vw,1.95rem)}
+.help-copy p{margin:0;color:#526d73;font-size:.98rem;line-height:1.5}
+.help-actions{width:min(100%,560px);display:grid;gap:10px}
+.help-actions .button--account{min-height:53px;justify-content:flex-start;padding:9px 12px;font-size:.93rem}
+.leak-action{min-height:53px;display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid #edc9c4;border-radius:9px;background:#fff;color:#76352f;font-size:.9rem;line-height:1.4;text-align:left}
+.leak-action strong{color:#a42f26;text-decoration:underline;text-underline-offset:3px}
+.whatsapp-button{position:fixed;z-index:5;right:17px;bottom:17px;min-height:51px;display:inline-flex;align-items:center;gap:7px;padding:7px 13px 7px 8px;border:2px solid #fff;border-radius:999px;background:#16834b;color:#fff;font-size:.93rem}
+.whatsapp-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#126d41;font-size:.7rem;font-weight:900}
+@media(max-width:980px){.button--connection{display:none}.hero-content{grid-template-columns:minmax(0,1fr) minmax(310px,390px);gap:20px}.hero h1{font-size:clamp(2.2rem,5vw,3.25rem)}}
+@media(max-width:740px){.header-inner{min-height:70px}.header-actions{display:none}.brand-mark{width:44px;height:44px}.hero{min-height:0}.hero-image-placeholder span{display:none}.hero-content{width:min(calc(100% - 32px),600px);grid-template-columns:1fr;gap:22px;padding:38px 0 46px}.hero h1{font-size:clamp(2.2rem,8vw,3.1rem)}.query-card{padding:21px}.help-inner{width:min(calc(100% - 32px),600px);align-items:stretch;flex-direction:column;gap:18px;padding:36px 0 46px}.help-actions{width:100%}.whatsapp-button{right:12px;bottom:12px}}

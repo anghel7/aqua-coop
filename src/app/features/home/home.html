@@ -1,1 +1,127 @@
-<p>home works!</p>
+<div class="home-page">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">Logo<br />OTB</span>
+        <span class="brand-copy">
+          <strong>OTB Villa Esperanza</strong>
+          <span>Sistema de Agua Potable y Alcantarillado</span>
+        </span>
+      </div>
+
+      <nav class="header-actions" aria-label="Accesos rápidos">
+        <button
+          class="button button--connection"
+          type="button"
+          data-action="offline-preview"
+          (click)="toggleOfflinePreview()"
+        >
+          <span class="connection-dot" aria-hidden="true"></span>
+          {{ showOfflineBanner() ? 'Ocultar aviso' : 'Probar aviso sin conexión' }}
+        </button>
+        <a
+          class="button button--account"
+          routerLink="/login"
+          data-action="login"
+          (click)="openLogin()"
+        >
+          <span class="button-mark" aria-hidden="true">↗</span>
+          <span>Ingresar a mi cuenta <small>(Socios / Lecturadores)</small></span>
+        </a>
+        <button
+          class="button button--report"
+          type="button"
+          data-action="leak"
+          (click)="reportLeak()"
+        >
+          <span class="alert-mark" aria-hidden="true">!</span>
+          <span>Reportar fuga</span>
+        </button>
+      </nav>
+    </div>
+    @if (showOfflineBanner()) {
+      <div class="offline-banner" role="status">
+        <span class="alert-mark" aria-hidden="true">!</span>
+        <span><strong>Sin conexión a internet</strong> — revisa tu conexión para continuar.</span>
+      </div>
+    }
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-image-placeholder" aria-hidden="true">
+        <span>[Imagen de fondo]</span>
+      </div>
+      <div class="hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Agua que nos une</p>
+          <h1 id="hero-title">OTB Villa Esperanza <span>— Agua Potable y Alcantarillado</span></h1>
+          <p class="hero-description">
+            Consulta tu consumo, genera tu QR de pago y mantente informado sin hacer filas.
+          </p>
+        </div>
+
+        <section class="query-card" aria-labelledby="query-title">
+          <p class="card-eyebrow">Atención rápida</p>
+          <h2 id="query-title">Consulta rápida sin contraseña</h2>
+          <p class="query-card__intro">Ten a mano tu medidor o código de socio.</p>
+          <label for="account-code">N° de Medidor o Código de Socio</label>
+          <input
+            id="account-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="N° de Medidor o Código de Socio (Ej: 1045)"
+            [value]="query()"
+            (input)="onQueryInput($event)"
+          />
+          <button
+            class="button button--primary"
+            type="button"
+            data-action="consult"
+            (click)="consultDebt()"
+          >
+            <span class="search-mark" aria-hidden="true"></span>
+            <span>Consultar Deuda / Pagar con QR</span>
+          </button>
+        </section>
+      </div>
+    </section>
+
+    <section class="help-section" aria-labelledby="help-title">
+      <div class="help-inner">
+        <div class="help-copy">
+          <span class="help-kicker">Estamos para ayudarte</span>
+          <h2 id="help-title">¿Qué necesitas hacer?</h2>
+          <p>Accede a tu cuenta o ayúdanos a cuidar el agua de nuestro barrio.</p>
+        </div>
+        <div class="help-actions">
+          <a
+            class="button button--account"
+            routerLink="/login"
+            data-action="login"
+            (click)="openLogin()"
+          >
+            <span class="button-mark" aria-hidden="true">↗</span>
+            <span>Ingresar a mi cuenta <small>(Socios / Lecturadores)</small></span>
+          </a>
+          <button class="leak-action" type="button" data-action="leak" (click)="reportLeak()">
+            <span class="alert-mark" aria-hidden="true">!</span>
+            <span>¿Viste una fuga de agua en la calle? <strong>Repórtala aquí</strong></span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button
+    class="whatsapp-button"
+    type="button"
+    data-action="whatsapp"
+    aria-label="Contactar por WhatsApp con el encargado de la OTB"
+    (click)="openWhatsapp()"
+  >
+    <span class="whatsapp-mark" aria-hidden="true">WA</span>
+    <span>WhatsApp</span>
+  </button>
+</div>
