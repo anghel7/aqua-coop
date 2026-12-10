@@ -1,9 +1,8 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@import 'tailwindcss';
+
+@plugin "daisyui" {
+  themes: light --default;
+  include: button, input, card, alert;
 }
 
 html,
