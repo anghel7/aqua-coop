@@ -1,20 +1,12 @@
-import { Component, inject, input } from '@angular/core';
-import { ThemeService } from '../../../core/theme/theme.service';
-import { SYSTEM_THEMES, ThemePreference } from '../../../core/theme/themes';
+import { Component, input } from '@angular/core';
 import { ThemeMenu } from './theme-menu';
+import { ThemeToggle } from './theme-toggle';
 
 @Component({
   selector: 'app-theme-picker',
-  imports: [ThemeMenu],
+  imports: [ThemeMenu, ThemeToggle],
   templateUrl: './theme-picker.html',
 })
 export class ThemePicker {
   readonly variant = input<'toggle' | 'menu'>('toggle');
-
-  protected readonly SYSTEM_THEMES = SYSTEM_THEMES;
-  protected readonly themeService = inject(ThemeService);
-
-  protected setPreference(preference: ThemePreference): void {
-    this.themeService.setPreference(preference);
-  }
 }
