@@ -1,119 +1,249 @@
-<div class="login-page">
-  <section class="brand-panel" aria-labelledby="brand-title">
-    <header class="brand-header">
-      <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M16 3C12 9 7 14 7 20a9 9 0 0 0 18 0c0-6-5-11-9-17Z" />
-      </svg>
-      <span>AquaCoop</span>
-    </header>
+<div
+  lang="es"
+  class="login-page grid min-h-dvh grid-cols-1 gap-1 bg-base-200 p-1 text-base-content lg:grid-cols-[1.2fr_1fr]"
+>
+  <section
+    class="hero relative isolate min-h-[34svh] overflow-hidden rounded-box bg-primary text-primary-content lg:min-h-[calc(100dvh-0.5rem)]"
+    aria-labelledby="brand-title"
+  >
+    <svg
+      class="pointer-events-none absolute -bottom-96 -right-96 size-[64rem] text-primary-content/70"
+      viewBox="0 0 1000 1000"
+      aria-hidden="true"
+    >
+      <circle cx="750" cy="750" r="230" fill="none" stroke="currentColor" stroke-width="2" />
+      <circle
+        class="hidden lg:block"
+        cx="750"
+        cy="750"
+        r="370"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <circle
+        class="hidden lg:block"
+        cx="750"
+        cy="750"
+        r="510"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <circle
+        class="hidden lg:block"
+        cx="750"
+        cy="750"
+        r="650"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <circle
+        class="hidden lg:block"
+        cx="750"
+        cy="750"
+        r="790"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+    </svg>
 
-    <div class="brand-copy">
-      <h1 id="brand-title">Agua para todos, gestionada por todos.</h1>
-      <p class="brand-description brand-description--desktop">
-        Registra socios, conexiones, lecturas y cobros de la cooperativa desde un solo lugar.
-      </p>
-      <p class="brand-description brand-description--mobile">
-        Socios, conexiones, lecturas y cobros en un solo lugar.
-      </p>
+    <div
+      class="hero-content relative z-10 flex w-full max-w-none flex-col items-stretch justify-between gap-10 p-6 sm:p-10 lg:p-12"
+    >
+      <header class="flex items-center gap-3 text-xl font-bold sm:text-2xl">
+        <span
+          class="grid size-10 place-items-center rounded-box bg-primary-content text-primary sm:size-12"
+        >
+          <svg viewBox="0 0 32 32" class="size-6 fill-none stroke-current" aria-hidden="true">
+            <path d="M16 3C12 9 7 14 7 20a9 9 0 0 0 18 0c0-6-5-11-9-17Z" stroke-width="2.5" />
+          </svg>
+        </span>
+        <span>AquaCoop</span>
+      </header>
 
-      <div class="cooperative-stats" aria-label="Resumen de la cooperativa">
-        <div class="stat">
-          <strong>1.240</strong>
-          <span>socios activos</span>
+      <div class="my-auto w-full max-w-2xl py-8">
+        <h1
+          id="brand-title"
+          class="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl xl:text-5xl"
+        >
+          Agua para todos, gestionada por todos.
+        </h1>
+        <p class="mt-4 hidden text-base leading-relaxed sm:text-lg lg:block">
+          Registra socios, conexiones, lecturas y cobros de la cooperativa desde un solo lugar.
+        </p>
+        <p class="mt-4 text-base leading-relaxed sm:text-lg lg:hidden">
+          Socios, conexiones, lecturas y cobros en un solo lugar.
+        </p>
+      </div>
+
+      <div class="hidden grid-cols-3 gap-5 lg:grid" aria-label="Resumen de la cooperativa">
+        <div class="grid gap-1">
+          <strong class="text-2xl sm:text-3xl">1.240</strong>
+          <span class="text-sm text-primary-content/80">socios activos</span>
         </div>
-        <div class="stat">
-          <strong>1.586</strong>
-          <span>conexiones</span>
+        <div class="grid gap-1">
+          <strong class="text-2xl sm:text-3xl">1.586</strong>
+          <span class="text-sm text-primary-content/80">conexiones</span>
         </div>
-        <div class="stat">
-          <strong>12</strong>
-          <span>sectores de ruta</span>
+        <div class="grid gap-1">
+          <strong class="text-2xl sm:text-3xl">12</strong>
+          <span class="text-sm text-primary-content/80">sectores de ruta</span>
         </div>
       </div>
     </div>
   </section>
 
-  <main class="login-panel">
-    <section class="login-content" aria-labelledby="login-title">
-      <p class="welcome-label">Bienvenido de nuevo</p>
-      <h2 id="login-title">Inicia sesión</h2>
-      <p class="login-description">
-        Ingresa con la cuenta que te asignó el administrador de la cooperativa.
-      </p>
+  <main
+    class="relative z-20 -mt-8 flex min-h-[60vh] flex-col justify-between gap-8 rounded-t-[2rem] bg-base-100 px-5 py-8 sm:px-8 sm:py-10 lg:mt-0 lg:min-h-[calc(100dvh-0.5rem)] lg:rounded-box lg:p-10 xl:p-12"
+  >
+    <section class="card w-full max-w-lg self-center bg-base-100" aria-labelledby="login-title">
+      <div class="card-body gap-0 p-0">
+        <p class="mb-2 text-sm font-bold text-primary">Bienvenido de nuevo</p>
+        <h2 id="login-title" class="text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Inicia sesión
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-base-content/70">
+          Ingresa con la cuenta que te asignó el administrador de la cooperativa.
+        </p>
 
-      <form class="login-form" novalidate>
-        <label for="email">Correo electrónico <span aria-hidden="true">*</span></label>
-        <div class="input-wrap">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 6h18v12H3z" />
-            <path d="m3 7 9 7 9-7" />
-          </svg>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="cajero@aquacoop.bo"
-            autocomplete="username"
-          />
-        </div>
+        <form class="mt-6 grid gap-4" novalidate>
+          <div class="grid gap-2">
+            <label for="email" class="text-sm font-semibold">
+              Correo electrónico <span class="text-primary" aria-hidden="true">*</span>
+            </label>
+            <div class="input w-full gap-3">
+              <svg
+                viewBox="0 0 24 24"
+                class="size-5 shrink-0 fill-none stroke-current text-base-content/60"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18v12H3z" />
+                <path d="m3 7 9 7 9-7" />
+              </svg>
+              <input
+                id="email"
+                class="grow"
+                name="email"
+                type="email"
+                placeholder="cajero@aquacoop.bo"
+                autocomplete="username"
+              />
+            </div>
+          </div>
 
-        <label for="password">Contraseña <span aria-hidden="true">*</span></label>
-        <div class="input-wrap">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="4" y="10" width="16" height="11" rx="2" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-          </svg>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-          />
+          <div class="grid gap-2">
+            <label for="password" class="text-sm font-semibold">
+              Contraseña <span class="text-primary" aria-hidden="true">*</span>
+            </label>
+            <div class="input w-full gap-3">
+              <svg
+                viewBox="0 0 24 24"
+                class="size-5 shrink-0 fill-none stroke-current text-base-content/60"
+                aria-hidden="true"
+              >
+                <rect x="4" y="10" width="16" height="11" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              </svg>
+              <input
+                id="password"
+                class="grow"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+              />
+              <button
+                class="btn btn-ghost btn-square btn-sm shrink-0"
+                type="button"
+                data-action="toggle-password"
+                aria-label="Mostrar contraseña"
+              >
+                <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current" aria-hidden="true">
+                  <path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <label for="remember" class="flex cursor-pointer items-center gap-3 text-sm">
+              <input
+                id="remember"
+                name="remember"
+                type="checkbox"
+                class="checkbox checkbox-primary"
+                checked
+              />
+              <span>Recordarme</span>
+            </label>
+            <button
+              class="btn btn-link btn-sm min-h-0 px-0 text-primary no-underline"
+              type="button"
+              data-action="forgot-password"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
+
           <button
-            class="icon-button"
+            class="btn btn-primary btn-block mt-1 min-h-12 gap-3 text-base"
             type="button"
-            data-action="toggle-password"
-            aria-label="Mostrar contraseña"
+            data-action="sign-in"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" />
-              <circle cx="12" cy="12" r="2.5" />
+            <span>Iniciar sesión</span>
+            <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
             </svg>
           </button>
+        </form>
+
+        <div
+          class="alert alert-info alert-soft mt-5 items-start text-sm leading-relaxed"
+          role="alert"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-5 shrink-0 fill-none stroke-current text-info-content"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5m0-8h.01" />
+          </svg>
+          <span class="text-info-content">
+            Acceso solo para personal autorizado: Administrador, Cajero y Lector de medidores.
+          </span>
         </div>
-
-        <div class="form-options">
-          <label class="remember-option" for="remember">
-            <input id="remember" name="remember" type="checkbox" checked />
-            <span>Recordarme</span>
-          </label>
-          <button class="text-button" type="button" data-action="forgot-password">
-            ¿Olvidaste tu contraseña?
-          </button>
-        </div>
-
-        <button class="submit-button" type="button" data-action="sign-in">
-          <span>Iniciar sesión</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </form>
-
-      <p class="access-notice">
-        Acceso solo para personal autorizado: Administrador, Cajero y Lector de medidores.
-      </p>
+      </div>
     </section>
 
-    <footer class="login-footer">
+    <footer
+      class="mx-auto flex w-full max-w-lg items-center justify-between gap-4 text-xs text-base-content/60"
+    >
       <span>© 2026 AquaCoop · v1.0</span>
-      <div class="theme-options" role="group" aria-label="Tema visual">
-        <button type="button" data-action="theme-light" aria-label="Tema claro">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+      <div class="flex items-center gap-1" role="group" aria-label="Tema visual">
+        <button
+          class="btn btn-neutral btn-square btn-sm btn-active"
+          type="button"
+          data-action="theme-light"
+          aria-label="Tema claro"
+        >
+          <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            <path
+              d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+            />
           </svg>
         </button>
-        <button type="button" data-action="theme-dark" aria-label="Tema oscuro">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+        <button
+          class="btn btn-ghost btn-square btn-sm"
+          type="button"
+          data-action="theme-dark"
+          aria-label="Tema oscuro"
+        >
+          <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current" aria-hidden="true">
             <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" />
           </svg>
         </button>

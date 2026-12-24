@@ -48,15 +48,42 @@ describe('Login', () => {
     expect(root.textContent).toContain('© 2026 AquaCoop · v1.0');
   });
 
+  it('uses DaisyUI components in a responsive layout and hides decorative icons', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const page = root.querySelector<HTMLElement>('.login-page');
+
+    expect(page?.classList.contains('grid')).toBe(true);
+    expect(page?.classList.contains('grid-cols-1')).toBe(true);
+    expect(page?.classList.contains('lg:grid-cols-[1.2fr_1fr]')).toBe(true);
+    expect(page?.getAttribute('lang')).toBe('es');
+    expect(root.querySelector('.hero')).not.toBeNull();
+    expect(root.querySelector('.hero')?.classList.contains('min-h-[34svh]')).toBe(true);
+    expect(root.querySelector('#brand-title')?.classList.contains('text-3xl')).toBe(true);
+    expect(
+      [...root.querySelectorAll('.hero > svg circle')].filter((arc) =>
+        arc.classList.contains('lg:block'),
+      ),
+    ).toHaveLength(4);
+    expect(root.querySelector('.card')).not.toBeNull();
+    expect(root.querySelector('#email')?.closest('.input')).not.toBeNull();
+    expect(root.querySelector('#remember.checkbox')).not.toBeNull();
+    expect(root.querySelector('.btn-primary')).not.toBeNull();
+    expect(root.querySelector('.alert[role="alert"]')).not.toBeNull();
+    expect(root.querySelector('.alert span.text-info-content')).not.toBeNull();
+    expect(
+      [...root.querySelectorAll('svg')].every(
+        (icon) => icon.getAttribute('aria-hidden') === 'true',
+      ),
+    ).toBe(true);
+  });
+
   it('shows native login controls with the requested initial state', () => {
     const root = fixture.nativeElement as HTMLElement;
     const email = root.querySelector<HTMLInputElement>('#email');
     const password = root.querySelector<HTMLInputElement>('#password');
     const remember = root.querySelector<HTMLInputElement>('#remember');
 
-    expect(root.querySelector('label[for="email"]')?.textContent).toContain(
-      'Correo electrónico',
-    );
+    expect(root.querySelector('label[for="email"]')?.textContent).toContain('Correo electrónico');
     expect(email?.type).toBe('email');
     expect(email?.placeholder).toBe('cajero@aquacoop.bo');
     expect(root.querySelector('label[for="password"]')?.textContent).toContain('Contraseña');
