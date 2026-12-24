@@ -44,8 +44,10 @@ base de datos, no solo oculto en la interfaz.
 
 - Angular 22, standalone, zoneless/OnPush por defecto, signals, `inject()`, control flow nativo,
   Signal Forms para formularios nuevos, rutas lazy (ver `CLAUDE.md`).
-- UI con Angular Material siguiendo el skill de diseño `aquacoop-ui` (Material aún no está
-  instalado; se instala como parte de este trabajo).
+- UI con **DaisyUI 5 + Tailwind CSS 4** para la apariencia y **Angular Aria + Angular CDK** para el
+  comportamiento interactivo y accesible; todos ya están instalados. **Decisión (2026-12-24):**
+  DaisyUI reemplaza a Angular Material, previsto originalmente, por requerimiento del cliente.
+  Los colores salen de los tokens del tema; CSS propio solo si DaisyUI y Tailwind no alcanzan.
 - Accesibilidad: AXE sin errores, WCAG AA (foco, contraste, ARIA) en login y gestión de usuarios.
 - Tests con Vitest (ya configurado).
 - Idioma de la interfaz: español.
@@ -270,7 +272,7 @@ deshabilitado + indicador mientras se envía.
 ## 10. Lo que se deja al constructor
 
 - Nombres exactos de archivos/símbolos dentro de la estructura propuesta.
-- Detalle visual (siguiendo `aquacoop-ui`).
+- Detalle visual (con DaisyUI y los tokens del tema; ver §5).
 - Si `siPermiso` es directiva estructural o de atributo.
 - Estrategia exacta de tests, con mínimo: `PermisosService` (cálculo y recarga), guards,
   `AuthService` con cliente mockeado, y tests SQL (o scripts) de `tiene_permiso` y de las políticas
