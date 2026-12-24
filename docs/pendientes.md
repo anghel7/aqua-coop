@@ -27,3 +27,4 @@
 ## Espera a que existan otras pantallas
 
 - [ ] **Colocar el menú completo de temas** (`<app-theme-picker variant="menu" />`) en las pantallas con sesión iniciada. El login se queda con el sol y la luna.
+- [ ] **Crear la pantalla "Mi cuenta"** para cambiar la contraseña sin salir del sistema. Hasta entonces se usa "¿Olvidaste tu contraseña?". Va después del plan de autenticación.

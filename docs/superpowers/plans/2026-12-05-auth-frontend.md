@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-05-auth-design.md`
 
-**Plan relacionado:** `docs/superpowers/plans/2026-12-05-auth-backend.md`. Las pruebas automáticas usan un Supabase simulado y no requieren el backend; las pruebas manuales (Task 6 a 9) requieren ese plan terminado y el stack local encendido.
+**Plan relacionado:** `docs/superpowers/plans/2026-12-05-auth-backend.md`. Las pruebas automáticas usan un Supabase simulado y no requieren el backend; las pruebas manuales (Task 7 a 10) requieren ese plan terminado y el stack local encendido.
 
 ## Global Constraints
 
@@ -40,21 +40,22 @@ Definido en el plan de backend; aquí solo se consume.
 |---|---|
 | `my_permissions()` | Task 2 |
 | Tabla `profiles` con `roles(code)`; `mark_password_set()` | Task 3 |
-| Enlaces de correo hacia `/nueva-contrasena` | Task 6 |
-| `list_users()`, `profiles`, `roles`, Edge Function `admin-users` | Task 7 |
-| `permissions`, `role_permissions`, `user_permissions` | Task 8 |
+| Enlaces de correo hacia `/nueva-contrasena` | Task 7 |
+| `list_users()`, `profiles`, `roles`, Edge Function `admin-users` | Task 8 |
+| `permissions`, `role_permissions`, `user_permissions` | Task 9 |
 
 **Rechazos de RLS:** un `insert` no permitido falla con `42501`, pero un `update` o `delete` **no da error: afecta 0 filas**. Toda edición o borrado agrega `.select()` y trata 0 filas como falta de permiso.
 
 ## Review Focus
 
-1. **Enlace vencido o ya usado** → `/nueva-contrasena` muestra `El enlace venció o ya fue usado.` con enlace a `/recuperar-contrasena`. (Task 6)
+1. **Enlace vencido o ya usado** → `/nueva-contrasena` muestra `El enlace venció o ya fue usado.` con enlace a `/recuperar-contrasena`. (Task 7)
 2. **Usuario desactivado con sesión abierta** → al volver a la pestaña o renovarse el token, se cierra la sesión, sale de la pantalla interna y el login muestra `Tu cuenta fue desactivada`. (Task 3 y 5)
-3. **Permiso revocado con la pantalla abierta** → la escritura muestra `No tienes permiso para realizar esta acción.`, nunca un éxito falso. (Task 3, 7 y 8)
-4. **Invitar un correo ya registrado** → muestra `Ya existe un usuario con ese correo`. (Task 7)
-5. **Recargar una ruta interna** (p. ej. `/usuarios`) → no redirige a `/login` si hay sesión; si no la hay, tras el login vuelve a la dirección original. (Task 5 y 6)
+3. **Permiso revocado con la pantalla abierta** → la escritura muestra `No tienes permiso para realizar esta acción.`, nunca un éxito falso. (Task 3, 8 y 9)
+4. **Invitar un correo ya registrado** → muestra `Ya existe un usuario con ese correo`. (Task 8)
+5. **Recargar una ruta interna** (p. ej. `/usuarios`) → no redirige a `/login` si hay sesión; si no la hay, tras el login vuelve a la dirección original. (Task 5 y 7)
 6. **Invitado que no creó su contraseña** → cualquier ruta interna lo lleva a `/nueva-contrasena`. (Task 5)
-7. **Falla de red** → la portada abre siempre y los permisos ya cargados se conservan. (Task 2, 3 y 5)
+7. **Falla de red** → la portada abre siempre, el login aparece en 5 segundos como máximo y los permisos ya cargados se conservan. (Task 2, 3 y 5)
+8. **Computadora desatendida** → la sesión se cierra tras 30 minutos sin uso, también si la pestaña estuvo cerrada o el equipo suspendido. (Task 6)
 
 ---
 
@@ -66,9 +67,11 @@ Definido en el plan de backend; aquí solo se consume.
 src/
   environments/
     + environment.ts, environment.development.ts          (Task 1)
-  ~ styles.css                                            (Task 4 a 8)
+  ~ index.html                                            (Task 5)
+  ~ styles.css                                            (Task 4 a 9)
   app/
-    ~ app.config.ts                                       (Task 1, Task 3)
+    ~ app.config.ts                                       (Task 1, Task 3, Task 5)
+    + app-title.strategy.ts                               (Task 5)
     ~ app.routes.ts, app.spec.ts                          (Task 5)
     core/
       supabase/+ supabase.client.ts                       (Task 1)
@@ -76,7 +79,9 @@ src/
       auth/~ permissions.service.ts                       (Task 2)
       auth/~ auth-errors.ts, auth.service.ts              (Task 3)
       auth/~ auth.guards.ts                               (Task 5)
-      layout/~ shell.ts                                   (Task 5)
+      auth/+ idle.service.ts                              (Task 6)
+      auth/session-timeout-dialog/+ session-timeout-dialog.ts   (Task 6)
+      layout/~ shell.ts                                   (Task 5, Task 6)
       layout/nav-menu/+ nav-menu.ts                       (Task 5)
     shared/
       directives/~ has-permission.directive.ts            (Task 2)
@@ -85,13 +90,13 @@ src/
     features/
       dashboard/+ dashboard.ts                            (Task 5)
       not-found/~ not-found.ts                            (Task 5)
-      home/~ home.html                                    (Task 6)
+      home/~ home.html                                    (Task 7)
       auth/~ auth.routes.ts                               (Task 5)
-      auth/~ login/, password-recovery/, new-password/    (Task 6)
-      users/~ users.routes.ts, users.models.ts, users.service.ts   (Task 7, Task 8)
-      users/~ user-list/, user-form/                      (Task 7)
-      users/~ user-permissions/                           (Task 8)
-~ README.md                                               (Task 9)
+      auth/~ login/, password-recovery/, new-password/    (Task 7)
+      users/~ users.routes.ts, users.models.ts, users.service.ts   (Task 8, Task 9)
+      users/~ user-list/, user-form/                      (Task 8)
+      users/~ user-permissions/                           (Task 9)
+~ README.md                                               (Task 10)
 ```
 
 ---
@@ -115,7 +120,7 @@ src/
   export const ROLE_LABELS: Readonly<Record<RoleCode, string>>;        // nombres en español
   export interface UserProfile { id: string; fullName: string; role: RoleCode; active: boolean; passwordSet: boolean; }
   ```
-  `PermissionCode` y `AuthResult` quedan como están. `environment.development.ts` usa la URL y publishable key locales de `supabase start` (son públicas); `environment.ts` deja `'https://TU-PROYECTO.supabase.co'` / `'TU-PUBLISHABLE-KEY'`, que se completan en Task 9.
+  `PermissionCode` y `AuthResult` quedan como están. `environment.development.ts` usa la URL y publishable key locales de `supabase start` (son públicas); `environment.ts` deja `'https://TU-PROYECTO.supabase.co'` / `'TU-PUBLISHABLE-KEY'`, que se completan en Task 10.
 - [ ] **Step 1: Test que falla** — `supabase.client.spec.ts`: con `provideSupabase()`, `SUPABASE_CLIENT` tiene `auth.getSession` y dos `inject` devuelven la misma instancia.
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar; agregar `provideSupabase()` a `app.config.ts`.
@@ -170,7 +175,7 @@ src/
   readonly authenticated: Signal<boolean>;   // computed: hay sesión y profile.active
   readonly signOutNotice: Signal<string>;    // '' o motivo que muestra el login
   initialize(): Promise<void>;               // idempotente; nunca rechaza
-  whenReady(): Promise<void>;                // termina cuando initialize() terminó
+  whenReady(): Promise<void>;                // termina con initialize() o a los 5 segundos, lo que ocurra primero
   signIn(email: string, password: string): Promise<AuthResult>;
   signOut(notice?: string): Promise<void>;   // solo este dispositivo: scope 'local'
   requestPasswordReset(email: string): Promise<AuthResult>;  // { ok: true } salvo error de red o de límite
@@ -179,6 +184,7 @@ src/
   ```
 - Comportamiento:
   - **Arranque:** `provideAppInitializer` inicia `initialize()` **sin devolver la promesa**, para no bloquear la portada. Los guards esperan `whenReady()`.
+  - **Conexión lenta:** si se cumplen los 5 segundos, `signOutNotice` = `La conexión está lenta. Puedes esperar o iniciar sesión de nuevo.` y la carga sigue en segundo plano; si termina bien, el aviso se limpia.
   - **`initialize()`:** se suscribe a `onAuthStateChange`, obtiene `getSession()` y, si hay sesión, ejecuta `refresh()`. Registra `visibilitychange` → `refresh()` si la pestaña es visible y hay sesión.
   - **`onAuthStateChange`:** el callback es síncrono y **no llama a Supabase**; puede bloquear la sesión. Guarda la sesión y difiere el trabajo con `setTimeout(..., 0)`: `SIGNED_IN`/`TOKEN_REFRESHED` → `refresh()`; `SIGNED_OUT` → limpiar sesión, perfil y permisos.
   - **`refresh()`:** lee `from('profiles').select('id, full_name, active, password_set, roles(code)').eq('id', uid).maybeSingle()` y carga permisos. Las llamadas simultáneas comparten la misma promesa.
@@ -199,6 +205,7 @@ src/
   `auth.service.spec.ts` con `SUPABASE_CLIENT` y `PermissionsService` falsos:
   - sin sesión → `authenticated()` false y `load` no llamado; con sesión y perfil activo → true, `profile().role === 'cashier'`.
   - `getSession` que rechaza → `initialize()` y `whenReady()` terminan sin lanzar. *(Review Focus 7)*
+  - `getSession` que nunca responde → `whenReady()` termina a los 5 segundos (reloj simulado) con el aviso de conexión lenta. *(Review Focus 7)*
   - `signIn` con `invalid_credentials` → `{ ok: false, message: 'Correo o contraseña incorrectos' }`; con éxito, al resolver ya hay `profile()`.
   - emitir `TOKEN_REFRESHED` no consulta Supabase dentro del callback; la consulta ocurre después.
   - `refresh()` con perfil inactivo → cierra sesión, limpia permisos y `signOutNotice()` = `Tu cuenta fue desactivada`. *(Review Focus 2)*
@@ -241,9 +248,9 @@ src/
 ### Task 5: Guards, rutas y layout
 
 **Files:**
-- Create: `src/app/core/layout/nav-menu/nav-menu.ts` (+ `.spec.ts`), `src/app/features/dashboard/dashboard.ts` (+ `.spec.ts`)
+- Create: `src/app/app-title.strategy.ts` (+ `.spec.ts`), `src/app/core/layout/nav-menu/nav-menu.ts` (+ `.spec.ts`), `src/app/features/dashboard/dashboard.ts` (+ `.spec.ts`)
 - Complete: `src/app/core/auth/auth.guards.ts` (+ `.spec.ts`), `src/app/core/layout/shell.ts` (+ `.html`, `.spec.ts`), `src/app/features/not-found/not-found.ts` (+ `.html`, `.spec.ts`), `src/app/features/auth/auth.routes.ts`
-- Modify: `src/app/app.routes.ts`, `src/app/app.spec.ts`, `src/styles.css` (agregar `navbar` a `include`)
+- Modify: `src/index.html` (`lang="es"`), `src/app/app.config.ts` (proveer `TitleStrategy`), `src/app/app.routes.ts`, `src/app/app.spec.ts`, `src/styles.css` (agregar `navbar` a `include`)
 
 **Interfaces:**
 - Consumes: `AuthService`, `PermissionsService.hasAll`, directiva `hasPermission`, `NotificationsService` (Task 4), `ThemePicker` existente.
@@ -267,15 +274,17 @@ src/
   | `**` | `NotFound` | — |
 
   `auth.routes.ts`: `login` → `Login` y `recuperar-contrasena` → `PasswordRecovery` con `guestGuard`; `nueva-contrasena` → `NewPassword` con `authReadyGuard`. Los componentes ya existen.
+- **Títulos:** cada ruta define `title` en español y `AppTitleStrategy` agrega ` · AquaCoop` (p. ej. `Usuarios · AquaCoop`); sin `title`, queda `AquaCoop`. Títulos: `Inicio de sesión`, `Recuperar contraseña`, `Nueva contraseña`, `Panel`, `Usuarios`, `Invitar usuario`, `Editar usuario`, `Permisos del usuario`, `Página no encontrada`. La portada conserva `AquaCoop`.
 - **NavMenu:** `<nav aria-label="Principal">` con lista `menu`; enlaces definidos en un arreglo (texto, ruta, permiso opcional) para que cada módulo agregue una línea: `Inicio`; `Usuarios` → `users.manage`. Enlace activo con `routerLinkActive="menu-active"` y `ariaCurrentWhenActive="page"`.
-- **Shell:** `<header class="navbar">` con nombre del usuario, `<app-theme-picker variant="menu" />` y botón "Cerrar sesión"; en escritorio (`lg:`) NavMenu fijo al costado; en pantallas pequeñas, botón "Abrir menú" que muestra el mismo NavMenu en un `Dialog` de `@angular/cdk/dialog` (atrapa el foco, cierra con Escape y al navegar, y devuelve el foco al botón); `<router-outlet />` dentro de `<main id="contenido">`; enlace "Saltar al contenido" como primer elemento enfocable; `<app-notifications />`.
+- **Shell:** `<header class="navbar">` con nombre del usuario, `<app-theme-picker variant="menu" />` y botón "Cerrar sesión"; en escritorio (`lg:`) NavMenu fijo al costado; en pantallas pequeñas, botón "Abrir menú" que muestra el mismo NavMenu en un `Dialog` de `@angular/cdk/dialog` (atrapa el foco, cierra con Escape y al navegar, y devuelve el foco al botón); `<router-outlet />` dentro de `<main id="content" tabindex="-1">`; "Saltar al contenido" como primer elemento enfocable, que enfoca `<main>` por código (con `<base href="/">`, un enlace `#content` llevaría a la portada); `<app-notifications />`.
 - **Salida:** un `effect` del Shell navega a `/login` cuando `authenticated()` pasa a false, sea por el botón, por otra pestaña o por desactivación. Al estar en el Shell, no afecta a quien está en la portada.
 - [ ] **Step 1: Tests que fallan:**
   - `authenticatedGuard`: sin sesión en `/usuarios` → `/login?returnUrl=%2Fusuarios`; autenticado → `true`; con `passwordSet: false` → `/nueva-contrasena`; no decide hasta que `whenReady()` termina. *(Review Focus 5 y 6)*
   - `guestGuard` autenticado → `/inicio`. `permissionGuard` sin el permiso → `/inicio` y un aviso; con él → `true`.
   - `RouterTestingHarness`: con sesión, `/usuarios` termina en `/usuarios`; `/login` carga `Login`; `/` carga `Home` aunque `whenReady()` nunca termine; una dirección inexistente sin sesión muestra `NotFound`.
+  - Títulos: `/login` → `Inicio de sesión · AquaCoop`; `/` → `AquaCoop`.
   - NavMenu: sin permisos muestra solo `Inicio`; con `users.manage`, también `Usuarios`.
-  - Shell: "Cerrar sesión" llama `signOut`; al pasar `authenticated()` a false navega a `/login`; "Abrir menú" abre el diálogo y una navegación lo cierra. *(Review Focus 2)*
+  - Shell: "Saltar al contenido" enfoca `<main>` sin cambiar la dirección; "Cerrar sesión" llama `signOut`; al pasar `authenticated()` a false navega a `/login`; "Abrir menú" abre el diálogo y una navegación lo cierra. *(Review Focus 2)*
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar guards, rutas, NavMenu, Shell, Dashboard (`Bienvenido, {nombre}`) y NotFound (con enlace a `/`). En `app.spec.ts`, reemplazar la prueba que exige tres rutas y `redirectTo: ''`, y proveer un `SUPABASE_CLIENT` falso.
 - [ ] **Step 4:** `npm test -- --watch=false` y `npm run build` → Expected: PASS.
@@ -283,7 +292,47 @@ src/
 
 ---
 
-### Task 6: Login, recuperación y nueva contraseña
+### Task 6: Cierre de sesión por inactividad
+
+**Files:**
+- Create: `src/app/core/auth/idle.service.ts` (+ `.spec.ts`), `src/app/core/auth/session-timeout-dialog/session-timeout-dialog.ts` (+ `.spec.ts`)
+- Modify: `src/app/core/auth/auth.service.ts` (+ `.spec.ts`), `src/app/core/auth/auth.guards.ts` (+ `.spec.ts`), `src/app/core/layout/shell.ts` (+ `.spec.ts`)
+
+**Interfaces:**
+- Consumes: `AuthService.signOut` (Task 3), `Dialog` de `@angular/cdk/dialog`.
+- Produces:
+  ```ts
+  // idle.service.ts (@Service())
+  export const IDLE_LIMIT_MS = 30 * 60_000;
+  export const IDLE_WARNING_MS = 2 * 60_000;    // el aviso aparece a los 28 minutos
+  readonly state: Signal<'active' | 'warning' | 'expired'>;
+  start(): void;  stop(): void;                 // los llama el Shell al crearse y destruirse
+  recordActivity(): void;
+  hasExpired(): boolean;                        // sin registro previo → false
+  ```
+  `IdleService` no depende de `AuthService`, para evitar una dependencia circular; el Shell reacciona a `state()`.
+- Comportamiento:
+  - **Actividad:** `pointerdown`, `keydown` y `scroll`, guardada como máximo una vez cada 10 segundos en `localStorage` (`aquacoop-last-activity`). Así, trabajar en una pestaña mantiene activas las demás. Si `localStorage` falla, usar memoria.
+  - **Tiempo:** se compara la hora actual con la última actividad, cada 10 segundos y al volver a la pestaña. No se cuenta con temporizadores largos, que se detienen al suspender el equipo. Al volver, comprobar el vencimiento **antes** de registrar actividad nueva.
+  - **Aviso:** diálogo `role="alertdialog"` titulado `¿Sigues ahí?`, con el texto `Tu sesión se cerrará en 2 minutos por inactividad.` y los botones "Seguir conectado" (foco inicial; Escape hace lo mismo) y "Cerrar sesión". Con el aviso abierto, solo esa elección, o actividad en otra pestaña, renueva la sesión. Sin contador segundo a segundo, para no saturar a los lectores de pantalla.
+  - **Vencimiento:** el Shell cierra el aviso y llama `signOut('Tu sesión se cerró por inactividad.')`.
+  - **Al volver más tarde:** `authenticatedGuard`, después de comprobar `passwordSet`, cierra la sesión con el mismo mensaje si `hasExpired()`. No se comprueba en `initialize()`, porque cerraría sesiones recién abiertas desde un enlace del correo.
+  - `signIn()` y `changePassword()` correctos llaman `recordActivity()`. Los eventos `SIGNED_IN` y `TOKEN_REFRESHED` no cuentan como actividad: Supabase los emite sin que la persona haga nada.
+- [ ] **Step 1: Tests que fallan** (reloj simulado): *(Review Focus 8)*
+  - a los 28 minutos sin uso → `warning`; a los 30 → `expired`; una tecla a los 20 minutos reinicia la cuenta.
+  - actividad registrada por otra pestaña mantiene `active` y cierra el aviso.
+  - un salto de reloj de 8 horas y volver a la pestaña → `expired`, no `active`.
+  - "Seguir conectado" y Escape vuelven a `active`; "Cerrar sesión" llama `signOut`.
+  - Shell: `expired` llama `signOut('Tu sesión se cerró por inactividad.')` una sola vez; al destruirse llama `stop()`.
+  - `authenticatedGuard` con sesión y `hasExpired()` true → cierra la sesión y va a `/login`; un invitado sin contraseña va a `/nueva-contrasena` aunque haya un registro antiguo.
+- [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
+- [ ] **Step 3:** Implementar.
+- [ ] **Step 4:** `npm test -- --watch=false` y `npm run build` → Expected: PASS.
+- [ ] **Step 5:** Commit `feat(auth): sign out after 30 minutes of inactivity`.
+
+---
+
+### Task 7: Login, recuperación y nueva contraseña
 
 **Files:**
 - Complete: `src/app/features/auth/login/login.ts` (+ `.html`, `.spec.ts`), `password-recovery/password-recovery.ts` (+ `.html`, `.spec.ts`), `new-password/new-password.ts` (+ `.html`, `.spec.ts`)
@@ -297,10 +346,11 @@ src/
     - El botón **conserva el texto "Iniciar sesión"**, pasa a `type="submit"` y, mientras envía, se deshabilita y muestra `loading loading-spinner` (`aria-hidden="true"`).
     - "¿Olvidaste tu contraseña?" pasa de botón a enlace hacia `/recuperar-contrasena`.
     - El botón del ojo alterna la visibilidad y su `aria-label` (`Mostrar contraseña` / `Ocultar contraseña`).
-    - Quitar la casilla "Recordarme": la sesión siempre se conserva hasta cerrarla.
+    - Quitar la casilla "Recordarme": la sesión siempre se conserva hasta cerrarla o hasta 30 minutos sin uso.
     - Quitar `role="alert"` del aviso informativo fijo; ese rol queda solo para errores (`alert alert-error`).
     - `signOutNotice()` se muestra arriba si no está vacío.
     - Éxito → navega a `returnUrl` (solo si empieza con `/` y no con `//` ni `/\`) o a `/inicio`.
+    - Si `authenticated()` pasa a true con el login abierto (carga lenta que terminó), navega igual que tras un ingreso.
   - **PasswordRecovery:** campo `email`; al enviar muestra el mensaje neutro de Global Constraints. Solo un error de red o de límite muestra otro mensaje. Enlace para volver al login.
   - **NewPassword:** si no hay `session()` o el fragmento trae `error_code=otp_expired`, muestra `El enlace venció o ya fue usado.` y un enlace a `/recuperar-contrasena`. Si no, campos `password` (minLength 8) y `confirmation` (`Las contraseñas no coinciden`); éxito → `/inicio`.
   - **Portada:** los dos enlaces "Ingresar a mi cuenta (Socios / Lecturadores)" pasan a `Ingresar (personal autorizado)`, porque los socios todavía no tienen acceso.
@@ -318,7 +368,7 @@ src/
 
 ---
 
-### Task 7: Lista, alta y edición de usuarios
+### Task 8: Lista, alta y edición de usuarios
 
 **Files:**
 - Complete: `src/app/features/users/users.routes.ts`, `users.models.ts`, `users.service.ts` (+ `.spec.ts`), `user-list/user-list.ts` (+ `.html`, `.spec.ts`), `user-form/user-form.ts` (+ `.html`, `.spec.ts`)
@@ -330,21 +380,26 @@ src/
   ```ts
   // users.service.ts (@Service())
   list(): Promise<OperationResult<UserListItem[]>>;
+  get(id: string): Promise<OperationResult<UserListItem | null>>;   // rpc('list_users') filtrado por id; null si no existe
   invite(user: NewUser): Promise<OperationResult<string>>;
   update(id: string, changes: { fullName: string; role: RoleCode }): Promise<OperationResult>;
   deactivate(id: string): Promise<OperationResult>;  reactivate(id: string): Promise<OperationResult>;
   resendInvitation(id: string): Promise<OperationResult>;  sendPasswordReset(id: string): Promise<OperationResult>;
   ```
-  Rutas: `''` → `UserList`, `nuevo` → `UserForm`, `:id/editar` → `UserForm`, `:id/permisos` → `UserPermissions` (se completa en Task 8).
+  Rutas: `''` → `UserList`, `nuevo` → `UserForm`, `:id/editar` → `UserForm`, `:id/permisos` → `UserPermissions` (se completa en Task 9).
 - Comportamiento:
   - **Errores de la función:** en respuestas 4xx/5xx, `invoke` devuelve un `FunctionsHttpError` cuyo cuerpo se lee con `await error.context.json()`; de ahí sale `message`. Si no se puede leer, usar el mensaje genérico.
+  - **Rol al guardar:** `update` recibe el código (`cashier`) y obtiene el `role_id` de la tabla `roles` por `code`; no escribir los números en el código.
+  - **Abrir o recargar `:id/editar` y `:id/permisos`:** ambas pantallas cargan a la persona con `get(id)` y muestran estado de carga, error con "Reintentar" y, si no existe, `Usuario no encontrado` con enlace a `/usuarios`.
+  - **Propia cuenta:** tras guardar el propio nombre, llamar `AuthService.refresh()` para actualizar la barra superior.
   - **Lista:** `<table class="table">` dentro de `overflow-x-auto`, con Nombre, Correo, Rol, Estado (`Activo` / `Inactivo` / `Invitación pendiente` como `badge` con texto) y menú de acciones por fila (`@angular/aria/menu`, apariencia `menu`, panel con el overlay de CDK): Editar, Permisos (oculto para super admin), Reenviar invitación (solo pendientes), Enviar restablecimiento, Desactivar/Reactivar (con `ConfirmDialog`; oculto en la propia cuenta). El resultado de cada acción se muestra con `NotificationsService`. Incluye estados de carga, error con "Reintentar" y botón "Invitar usuario".
   - **Formulario:** crear = nombre (required), correo (required, email) y rol (`<select class="select">` nativo con los tres roles); editar = nombre y rol, con el correo de solo lectura y el rol deshabilitado en la propia cuenta. Al invitar: `Invitación enviada a {correo}`.
 - [ ] **Step 1: Tests que fallan:**
   - `invite` con un error cuyo `context.json()` devuelve `{ error: 'email_exists', message: 'Ya existe un usuario con ese correo' }` → `{ ok: false, message: 'Ya existe un usuario con ese correo' }`. *(Review Focus 4)*
   - `update` que devuelve 0 filas → `No tienes permiso para realizar esta acción.`; con error `42501` → el mismo mensaje. *(Review Focus 3)*
   - Lista: un pendiente muestra `Invitación pendiente` y `Reenviar invitación`; un super admin no muestra `Permisos`; la propia cuenta no muestra `Desactivar`; cancelar no desactiva y confirmar llama `deactivate(id)` una vez.
-  - Formulario: correo inválido no llama `invite`; el select ofrece los tres roles; una invitación exitosa navega a `/usuarios` y muestra `Invitación enviada a a@b.com`.
+  - `update` con rol `cashier` envía el `role_id` que devuelve la tabla `roles`; `get` de un id inexistente → `{ ok: true, value: null }`.
+  - Formulario: abrir directamente `/usuarios/<id>/editar` carga los datos; un id inexistente muestra `Usuario no encontrado`; editar la propia cuenta llama `refresh()`; correo inválido no llama `invite`; el select ofrece los tres roles; una invitación exitosa navega a `/usuarios` y muestra `Invitación enviada a a@b.com`.
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar.
 - [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con `supabase functions serve` activo: invitar a un cajero; abrir la invitación e intentar ir a `/inicio` sin crear contraseña (debe volver a `/nueva-contrasena`); crearla y entrar; confirmar que no ve "Usuarios" ni puede abrir `/usuarios`; desactivarlo como super admin y confirmar que, al volver a su pestaña, sale al login con `Tu cuenta fue desactivada`.
@@ -352,7 +407,7 @@ src/
 
 ---
 
-### Task 8: Permisos por usuario
+### Task 9: Permisos por usuario
 
 **Files:**
 - Complete: `src/app/features/users/user-permissions/user-permissions.ts` (+ `.html`, `.spec.ts`)
@@ -365,7 +420,7 @@ src/
   permissionsFor(userId: string): Promise<OperationResult<UserPermission[]>>;   // solo permisos con assignable = true
   setPermission(userId: string, permissionId: number, adjustment: 'grant' | 'revoke' | 'none'): Promise<OperationResult>; // 'none' = delete
   ```
-- Comportamiento: lista agrupada por `module`, con `moduleLabel` como título; cada permiso con un `<fieldset>` cuya `<legend>` es la descripción y tres radios nativos (`join` con `join-item btn`): `Según rol`, `Conceder`, `Revocar`, y el estado efectivo (`Tiene el permiso` / `No tiene el permiso`). Si falla el guardado, la opción vuelve a su valor anterior y se muestra el error. Sin permisos asignables: `No hay permisos ajustables todavía. Se agregarán con cada módulo.`
+- Comportamiento: el título muestra el nombre de la persona, cargada con `get(id)` (Task 8); lista agrupada por `module`, con `moduleLabel` como título; cada permiso con un `<fieldset>` cuya `<legend>` es la descripción y tres radios nativos (`join` con `join-item btn`): `Según rol`, `Conceder`, `Revocar`, y el estado efectivo (`Tiene el permiso` / `No tiene el permiso`). Si falla el guardado, la opción vuelve a su valor anterior y se muestra el error. Sin permisos asignables: `No hay permisos ajustables todavía. Se agregarán con cada módulo.`
 - [ ] **Step 1: Tests que fallan:**
   - `setPermission(u, 3, 'revoke')` llama `upsert` con `{ user_id: u, permission_id: 3, type: 'revoke' }`; `'none'` llama `delete` con `user_id = u` y `permission_id = 3`, y 0 filas devueltas → `No tienes permiso para realizar esta acción.` *(Review Focus 3)*
   - `permissionsFor` calcula `effective`: `inheritedFromRole = true` con `revoke` ⇒ false; `inheritedFromRole = false` con `grant` ⇒ true.
@@ -377,7 +432,7 @@ src/
 
 ---
 
-### Task 9: Documentación y verificación final
+### Task 10: Documentación y verificación final
 
 **Files:**
 - Modify: `README.md`, `docs/pendientes.md`, `src/environments/environment.ts` (los valores reales los completa el usuario)

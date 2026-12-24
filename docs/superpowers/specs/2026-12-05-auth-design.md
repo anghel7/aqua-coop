@@ -32,6 +32,8 @@ base de datos, no solo oculto en la interfaz.
 - Registro público / auto-registro.
 - Login social (Google, etc.), login por teléfono o CI.
 - MFA / doble factor.
+- Pantalla "Mi cuenta" para cambiar la contraseña desde adentro; por ahora se usa "¿Olvidaste tu
+  contraseña?".
 - Bitácora de auditoría de cambios de permisos (recomendada a futuro; ver §10).
 - SSR (el proyecto no lo usa).
 
@@ -198,6 +200,7 @@ src/
         auth.service.ts            # sesión y perfil (signals), ingreso, salida, contraseñas
         permissions.service.ts     # permisos efectivos (signal), has()
         auth.guards.ts             # authReadyGuard, authenticatedGuard, guestGuard, permissionGuard
+        idle.service.ts            # cierre por inactividad
         auth-errors.ts             # errores traducidos al español
         auth.models.ts             # UserProfile, RoleCode, PermissionCode
       layout/                      # shell.ts y nav-menu/
@@ -217,9 +220,11 @@ supabase/
 ### Piezas principales
 
 - **Cliente Supabase**: `createClient()` una sola vez, expuesto por `InjectionToken`. La sesión se
-  conserva hasta cerrarla; por eso el login no ofrece "Recordarme".
+  conserva hasta cerrarla o hasta que venza por inactividad; por eso el login no ofrece "Recordarme".
+- **Inactividad**: `IdleService` cierra la sesión tras 30 minutos sin uso, con un aviso 2 minutos antes.
+  La actividad se comparte entre pestañas.
 - **Arranque**: la sesión se carga sin bloquear la app, para que la portada abra aunque falle la red.
-  Los guards esperan a que termine, de modo que recargar una ruta interna no redirige mal.
+  Los guards esperan a que termine, con un máximo de 5 segundos, de modo que recargar una ruta interna no redirige mal.
 - **`AuthService`**: signals `session`, `profile`, `authenticated`. No consulta Supabase dentro del
   callback de `onAuthStateChange`, porque puede bloquear la sesión.
 - **`PermissionsService`**: recarga al iniciar sesión, al renovarse el token y al volver a la pestaña.
