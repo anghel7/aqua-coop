@@ -57,6 +57,9 @@ describe('Login', () => {
     expect(page?.classList.contains('lg:grid-cols-[1.2fr_1fr]')).toBe(true);
     expect(page?.getAttribute('lang')).toBe('es');
     expect(root.querySelector('.hero')).not.toBeNull();
+    expect(
+      root.querySelector('.hero-content')?.classList.contains('lg:min-h-[calc(100dvh-0.5rem)]'),
+    ).toBe(true);
     expect(root.querySelector('.hero')?.classList.contains('min-h-[34svh]')).toBe(true);
     expect(root.querySelector('#brand-title')?.classList.contains('text-3xl')).toBe(true);
     expect(
@@ -65,6 +68,8 @@ describe('Login', () => {
       ),
     ).toHaveLength(4);
     expect(root.querySelector('.card')).not.toBeNull();
+    expect(root.querySelector('.card')?.classList.contains('mx-auto')).toBe(true);
+    expect(root.querySelector('main')?.classList.contains('grid-rows-[1fr_auto]')).toBe(true);
     expect(root.querySelector('#email')?.closest('.input')).not.toBeNull();
     expect(root.querySelector('#remember.checkbox')).not.toBeNull();
     expect(root.querySelector('.btn-primary')).not.toBeNull();
