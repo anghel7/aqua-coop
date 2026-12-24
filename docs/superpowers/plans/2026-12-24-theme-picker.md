@@ -316,7 +316,7 @@ git commit -m "feat(theme): add theme picker toggle to login"
 - Consumes: `ThemeService.preference`, `ThemeService.setPreference`, `THEMES`, `ThemePicker.variant`.
 - Produces: `ThemeMenu`, selector `app-theme-menu`, de uso interno de `ThemePicker`.
 
-- [ ] **Step 1: Escribir los tests del menú**
+- [x] **Step 1: Escribir los tests del menú**
 
 Con la preparación de la Task 1, Step 2. El panel se dibuja fuera del componente: buscar las opciones en `document`. "Abrir" es hacer clic en el botón, salvo que se indique otra cosa. Al abrir, la opción enfocada es la activa ("Sistema" en la primera visita).
 
@@ -345,12 +345,12 @@ const press = async (key: string) => {
 
 En `theme-picker.spec.ts`: con `variant="menu"` aparece `app-theme-menu` y no los botones de sol y luna.
 
-- [ ] **Step 2: Verificar que fallan**
+- [x] **Step 2: Verificar que fallan**
 
 Run: `npx ng test --watch=false --include='**/theme-*.spec.ts'`
 Expected: FAIL, no existe `theme-menu`.
 
-- [ ] **Step 3: Implementar `ThemeMenu`**
+- [x] **Step 3: Implementar `ThemeMenu`**
 
 Patrón "Select" de Angular Aria. Esta base ya se probó con las versiones 22.3.5 de ambos paquetes: apertura, clic, flechas, Enter, Escape, foco y volver a elegir el tema activo. Los estilos y el check se agregaron después y no se han ejecutado: revisarlos en el navegador.
 
@@ -460,7 +460,7 @@ Por qué es así, para no "simplificarlo":
 
 Agregar `menu` al `include` de `src/styles.css`: `button, input, card, alert, hero, checkbox, menu`.
 
-- [ ] **Step 4: Conectar `variant`**
+- [x] **Step 4: Conectar `variant`**
 
 `ThemePicker` muestra `<app-theme-menu />` si `variant()` es `'menu'`; si no, sol y luna.
 
@@ -469,7 +469,7 @@ Agregar `menu` al `include` de `src/styles.css`: `button, input, card, alert, he
 Run: `npx ng test --watch=false` y `npx ng build`
 Expected: todo pasa. Para que el usuario lo vea, poner temporalmente `variant="menu"` en el login y pedirle que pruebe ratón, teclado y AXE. Después **revertirlo**: `git diff --exit-code src/app/features/auth/login` no debe mostrar nada antes del commit.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/superpowers/plans src/app/shared/components/theme-picker src/styles.css
@@ -484,3 +484,4 @@ git commit -m "feat(theme): add menu variant to theme picker"
 - **Home no cambia de tema:** `home.css` usa colores fijos, no los de daisyUI.
 - **Dónde se coloca la forma `menu`.**
 - **Títulos "Claros" y "Oscuros" del menú:** se ven tenues con el estilo por defecto de `menu-title`. Se dejan así por ahora; el contraste se ajusta en UI/UX.
+- **Análisis con axe DevTools** del login en `light` y `dracula`, y del menú: aplazado por el usuario. El Step 6 de la Task 2 y el Step 5 de la Task 3 quedan sin marcar hasta hacerlo.

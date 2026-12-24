@@ -8,7 +8,7 @@
     dracula,
     night,
     dim;
-  include: button, input, card, alert, hero, checkbox;
+  include: button, input, card, alert, hero, checkbox, menu;
 }
 
 html,

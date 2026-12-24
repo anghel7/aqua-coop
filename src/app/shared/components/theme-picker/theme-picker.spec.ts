@@ -91,4 +91,15 @@ describe('ThemePicker', () => {
     );
     expect(service.preference()).toBe('nord');
   });
+
+  it('muestra el menú cuando variant es menu', () => {
+    fixture.componentRef.setInput('variant', 'menu');
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('app-theme-menu')).not.toBeNull();
+    expect(root.querySelector('[aria-label="Tema claro"]')).toBeNull();
+    expect(root.querySelector('[aria-label="Tema oscuro"]')).toBeNull();
+  });
 });
