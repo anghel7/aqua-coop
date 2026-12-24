@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { ThemeService } from '../../../core/theme/theme.service';
-import { SYSTEM_THEMES, ThemePreference } from '../../../core/theme/themes';
+import { ThemeService } from '../../../../core/theme/theme.service';
+import { SYSTEM_THEMES, ThemePreference } from '../../../../core/theme/themes';
 
 @Component({
   selector: 'app-theme-toggle',

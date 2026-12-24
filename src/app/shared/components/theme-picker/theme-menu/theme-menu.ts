@@ -2,8 +2,8 @@ import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox'
 import { Listbox, Option } from '@angular/aria/listbox';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { ThemeService } from '../../../core/theme/theme.service';
-import { THEMES, ThemePreference } from '../../../core/theme/themes';
+import { ThemeService } from '../../../../core/theme/theme.service';
+import { THEMES, ThemePreference } from '../../../../core/theme/themes';
 
 @Component({
   selector: 'app-theme-menu',

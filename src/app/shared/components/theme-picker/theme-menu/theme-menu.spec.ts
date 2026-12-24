@@ -2,7 +2,7 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ThemeService } from '../../../core/theme/theme.service';
+import { ThemeService } from '../../../../core/theme/theme.service';
 import { ThemeMenu } from './theme-menu';
 
 describe('ThemeMenu', () => {
