@@ -206,7 +206,8 @@ src/
       layout/                      # shell.ts, nav-menu/, account-menu/
     shared/
       directives/has-permission.directive.ts   # *hasPermission="'users.manage'"
-      components/                  # notifications/, confirm-dialog/, page-header/, theme-picker/
+      components/                  # notifications/, confirm-dialog/, page-header/,
+                                   # user-avatar/, theme-picker/
     features/
       home/                        # portada pública
       auth/                        # login/, password-recovery/, new-password/
