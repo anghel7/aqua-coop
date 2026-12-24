@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- **Idioma:** archivos, carpetas, clases, variables, tipos, ids, pruebas y commits en inglés. En español solo lo que ve el usuario: textos, mensajes, `aria-label`, títulos y direcciones (`/inicio`, `/usuarios`, `/recuperar-contrasena`, `/nueva-contrasena`; `/login` se conserva).
+- **Idioma:** archivos, carpetas, clases, variables, tipos, ids, pruebas y commits en inglés. En español solo lo que ve el usuario: textos, mensajes, `aria-label`, títulos y direcciones (`/inicio`, `/ajustes`, `/ajustes/usuarios`, `/recuperar-contrasena`, `/nueva-contrasena`; `/login` se conserva).
 - **Los archivos marcados "Complete" ya existen:** completarlos, no crear duplicados. Conservar los nombres y tipos ya definidos en `src/app`.
 - Angular: standalone sin `standalone: true`; sin `changeDetection` explícito; `input()/output()/model()`; `inject()`; `@Service()` para singletons; control flow nativo; sin `ngClass`/`ngStyle`/`CommonModule`; rutas lazy. Ver `CLAUDE.md`.
 - Formularios con Signal Forms (`@angular/forms/signals`); modelos sin `null`/`undefined` (usar `''`, `0`, `[]`).
@@ -23,6 +23,7 @@
   - Reutilizar primero componentes DaisyUI, luego utilidades Tailwind; CSS propio solo si ninguno alcanza. Colores siempre desde los tokens del tema (`primary`, `base-100`, `error`…), nunca valores fijos.
   - `src/styles.css` carga solo los componentes DaisyUI listados en `include`: agregar ahí cada componente nuevo, o sus clases no tendrán estilo.
   - Si el skill `aquacoop-ui` contradice estas reglas (menciona Angular Material), prevalecen estas reglas.
+- **Estilo de las pantallas internas** (mockups del cliente): fondo `base-200`, contenido en `card bg-base-100`, encabezado con `PageHeader` y formularios en una sola tarjeta con secciones, etiqueta sobre el campo, `*` en los obligatorios y "Cancelar" / acción principal al final. El estado siempre lleva texto, nunca solo color.
 - Accesibilidad: AXE sin errores, WCAG AA (foco al primer error, `aria-describedby`, contraste, foco visible).
 - La clave secreta / `service_role` nunca aparece en `src/`; solo se usan la URL y la publishable key.
 - Roles: `super_admin` (`Super administrador`), `cashier` (`Administrador (Cajero)`), `meter_reader` (`Lector de medidores`). Permisos: `module.action`; inicial: `users.manage`.
@@ -52,7 +53,7 @@ Definido en el plan de backend; aquí solo se consume.
 2. **Usuario desactivado con sesión abierta** → al volver a la pestaña o renovarse el token, se cierra la sesión, sale de la pantalla interna y el login muestra `Tu cuenta fue desactivada`. (Task 3 y 5)
 3. **Permiso revocado con la pantalla abierta** → la escritura muestra `No tienes permiso para realizar esta acción.`, nunca un éxito falso. (Task 3, 8 y 9)
 4. **Invitar un correo ya registrado** → muestra `Ya existe un usuario con ese correo`. (Task 8)
-5. **Recargar una ruta interna** (p. ej. `/usuarios`) → no redirige a `/login` si hay sesión; si no la hay, tras el login vuelve a la dirección original. (Task 5 y 7)
+5. **Recargar una ruta interna** (p. ej. `/ajustes/usuarios`) → no redirige a `/login` si hay sesión; si no la hay, tras el login vuelve a la dirección original. (Task 5 y 7)
 6. **Invitado que no creó su contraseña** → cualquier ruta interna lo lleva a `/nueva-contrasena`. (Task 5)
 7. **Falla de red** → la portada abre siempre, el login aparece en 5 segundos como máximo y los permisos ya cargados se conservan. (Task 2, 3 y 5)
 8. **Computadora desatendida** → la sesión se cierra tras 30 minutos sin uso, también si la pestaña estuvo cerrada o el equipo suspendido. (Task 6)
@@ -83,12 +84,15 @@ src/
       auth/session-timeout-dialog/+ session-timeout-dialog.ts   (Task 6)
       layout/~ shell.ts                                   (Task 5, Task 6)
       layout/nav-menu/+ nav-menu.ts                       (Task 5)
+      layout/account-menu/+ account-menu.ts               (Task 5)
     shared/
       directives/~ has-permission.directive.ts            (Task 2)
       components/notifications/+ notifications.service.ts, notifications.ts   (Task 4)
       components/confirm-dialog/+ confirm-dialog.ts       (Task 4)
+      components/page-header/+ page-header.ts             (Task 5)
     features/
       dashboard/+ dashboard.ts                            (Task 5)
+      settings/+ settings.ts                              (Task 5)
       not-found/~ not-found.ts                            (Task 5)
       home/~ home.html                                    (Task 7)
       auth/~ auth.routes.ts                               (Task 5)
@@ -248,9 +252,9 @@ src/
 ### Task 5: Guards, rutas y layout
 
 **Files:**
-- Create: `src/app/app-title.strategy.ts` (+ `.spec.ts`), `src/app/core/layout/nav-menu/nav-menu.ts` (+ `.spec.ts`), `src/app/features/dashboard/dashboard.ts` (+ `.spec.ts`)
+- Create: `src/app/app-title.strategy.ts` (+ `.spec.ts`), `src/app/core/layout/nav-menu/nav-menu.ts` (+ `.spec.ts`), `src/app/core/layout/account-menu/account-menu.ts` (+ `.spec.ts`), `src/app/shared/components/page-header/page-header.ts` (+ `.spec.ts`), `src/app/features/dashboard/dashboard.ts` (+ `.spec.ts`), `src/app/features/settings/settings.ts` (+ `.spec.ts`)
 - Complete: `src/app/core/auth/auth.guards.ts` (+ `.spec.ts`), `src/app/core/layout/shell.ts` (+ `.html`, `.spec.ts`), `src/app/features/not-found/not-found.ts` (+ `.html`, `.spec.ts`), `src/app/features/auth/auth.routes.ts`
-- Modify: `src/index.html` (`lang="es"`), `src/app/app.config.ts` (proveer `TitleStrategy`), `src/app/app.routes.ts`, `src/app/app.spec.ts`, `src/styles.css` (agregar `navbar` a `include`)
+- Modify: `src/index.html` (`lang="es"`), `src/app/app.config.ts` (proveer `TitleStrategy`), `src/app/app.routes.ts`, `src/app/app.spec.ts`, `src/styles.css` (agregar `navbar` y `avatar` a `include`)
 
 **Interfaces:**
 - Consumes: `AuthService`, `PermissionsService.hasAll`, directiva `hasPermission`, `NotificationsService` (Task 4), `ThemePicker` existente.
@@ -270,23 +274,29 @@ src/
   | `''` | `loadChildren` de `auth.routes`, **una sola vez** | los define `auth.routes` |
   | `''` | `Shell` | `authenticatedGuard` |
   | ↳ `inicio` | `Dashboard` | — |
-  | ↳ `usuarios` | `loadChildren` de `users.routes` | `permissionGuard`, `data: { permissions: ['users.manage'] }` |
+  | ↳ `ajustes` | `Settings` | `permissionGuard`, `data: { permissions: ['users.manage'] }` |
+  | ↳ `ajustes/usuarios` | `loadChildren` de `users.routes` | `permissionGuard`, `data: { permissions: ['users.manage'] }` |
   | `**` | `NotFound` | — |
 
   `auth.routes.ts`: `login` → `Login` y `recuperar-contrasena` → `PasswordRecovery` con `guestGuard`; `nueva-contrasena` → `NewPassword` con `authReadyGuard`. Los componentes ya existen.
-- **Títulos:** cada ruta define `title` en español y `AppTitleStrategy` agrega ` · AquaCoop` (p. ej. `Usuarios · AquaCoop`); sin `title`, queda `AquaCoop`. Títulos: `Inicio de sesión`, `Recuperar contraseña`, `Nueva contraseña`, `Panel`, `Usuarios`, `Invitar usuario`, `Editar usuario`, `Permisos del usuario`, `Página no encontrada`. La portada conserva `AquaCoop`.
-- **NavMenu:** `<nav aria-label="Principal">` con lista `menu`; enlaces definidos en un arreglo (texto, ruta, permiso opcional) para que cada módulo agregue una línea: `Inicio`; `Usuarios` → `users.manage`. Enlace activo con `routerLinkActive="menu-active"` y `ariaCurrentWhenActive="page"`.
-- **Shell:** `<header class="navbar">` con nombre del usuario, `<app-theme-picker variant="menu" />` y botón "Cerrar sesión"; en escritorio (`lg:`) NavMenu fijo al costado; en pantallas pequeñas, botón "Abrir menú" que muestra el mismo NavMenu en un `Dialog` de `@angular/cdk/dialog` (atrapa el foco, cierra con Escape y al navegar, y devuelve el foco al botón); `<router-outlet />` dentro de `<main id="content" tabindex="-1">`; "Saltar al contenido" como primer elemento enfocable, que enfoca `<main>` por código (con `<base href="/">`, un enlace `#content` llevaría a la portada); `<app-notifications />`.
+- **Títulos:** cada ruta define `title` en español y `AppTitleStrategy` agrega ` · AquaCoop` (p. ej. `Usuarios · AquaCoop`); sin `title`, queda `AquaCoop`. Títulos: `Inicio de sesión`, `Recuperar contraseña`, `Nueva contraseña`, `Panel`, `Ajustes`, `Usuarios`, `Invitar usuario`, `Editar usuario`, `Permisos del usuario`, `Página no encontrada`. La portada conserva `AquaCoop`.
+- **NavMenu:** `<nav aria-label="Principal">` con lista `menu`, ícono (SVG con `aria-hidden="true"`) y texto. Los enlaces salen de un arreglo (texto, ícono, ruta, grupo, permiso opcional), para que cada módulo agregue una línea. Dos grupos separados por una línea: trabajo diario (`Inicio`) y configuración (`Ajustes` → `users.manage`). Un grupo sin enlaces visibles no muestra la línea. Enlace activo con `routerLinkActive="menu-active"` y `ariaCurrentWhenActive="page"`; `Ajustes` sigue activo en sus subpáginas. No agregar enlaces a módulos que todavía no existen (Miembros, Conexiones, Lecturas, Facturación, Cobros, Tarifas).
+- **AccountMenu:** botón redondo (`avatar avatar-placeholder`) con las iniciales de la primera y la última palabra del nombre, y `aria-label="Cuenta de {nombre}"`. Abre un panel con el overlay de CDK: nombre, rol (`ROLE_LABELS`), `<app-theme-picker variant="menu" />` y "Cerrar sesión". Es un panel con `aria-expanded`, no `role="menu"`, porque contiene el selector de temas. Cierra con Escape, clic afuera o al navegar, y devuelve el foco al botón; elegir un tema no lo cierra.
+- **Shell:** `<header class="navbar">` con la marca (gota + "AquaCoop", enlace a `/inicio`) a la izquierda y AccountMenu a la derecha. En escritorio (`lg:`), NavMenu fijo al costado; en pantallas pequeñas, botón "Abrir menú" que lo muestra desde la izquierda, con la marca arriba, en un `Dialog` de `@angular/cdk/dialog` (atrapa el foco, cierra con Escape, clic afuera y al navegar, y devuelve el foco al botón). `<router-outlet />` dentro de `<main id="content" tabindex="-1">`; "Saltar al contenido" como primer elemento enfocable, que enfoca `<main>` por código (con `<base href="/">`, un enlace `#content` llevaría a la portada); `<app-notifications />`. Sin campana de notificaciones: nada las genera todavía.
+- **PageHeader:** `<h1>`, subtítulo opcional, enlace para volver opcional (flecha + texto) y espacio para la acción principal, que en celular ocupa todo el ancho.
+- **Settings:** lista de enlaces a cada sección de configuración, filtrada por permisos; por ahora, solo `Usuarios`.
 - **Salida:** un `effect` del Shell navega a `/login` cuando `authenticated()` pasa a false, sea por el botón, por otra pestaña o por desactivación. Al estar en el Shell, no afecta a quien está en la portada.
 - [ ] **Step 1: Tests que fallan:**
-  - `authenticatedGuard`: sin sesión en `/usuarios` → `/login?returnUrl=%2Fusuarios`; autenticado → `true`; con `passwordSet: false` → `/nueva-contrasena`; no decide hasta que `whenReady()` termina. *(Review Focus 5 y 6)*
+  - `authenticatedGuard`: sin sesión en `/ajustes/usuarios` → `/login?returnUrl=%2Fajustes%2Fusuarios`; autenticado → `true`; con `passwordSet: false` → `/nueva-contrasena`; no decide hasta que `whenReady()` termina. *(Review Focus 5 y 6)*
   - `guestGuard` autenticado → `/inicio`. `permissionGuard` sin el permiso → `/inicio` y un aviso; con él → `true`.
-  - `RouterTestingHarness`: con sesión, `/usuarios` termina en `/usuarios`; `/login` carga `Login`; `/` carga `Home` aunque `whenReady()` nunca termine; una dirección inexistente sin sesión muestra `NotFound`.
+  - `RouterTestingHarness`: con sesión, `/ajustes/usuarios` termina en `/ajustes/usuarios`; `/login` carga `Login`; `/` carga `Home` aunque `whenReady()` nunca termine; una dirección inexistente sin sesión muestra `NotFound`.
   - Títulos: `/login` → `Inicio de sesión · AquaCoop`; `/` → `AquaCoop`.
-  - NavMenu: sin permisos muestra solo `Inicio`; con `users.manage`, también `Usuarios`.
-  - Shell: "Saltar al contenido" enfoca `<main>` sin cambiar la dirección; "Cerrar sesión" llama `signOut`; al pasar `authenticated()` a false navega a `/login`; "Abrir menú" abre el diálogo y una navegación lo cierra. *(Review Focus 2)*
+  - NavMenu: sin permisos muestra solo `Inicio`, sin línea divisoria; con `users.manage`, también `Ajustes`, que queda activo en `/ajustes/usuarios`.
+  - AccountMenu: `Ana María Pérez` → `AP`; muestra nombre y rol; "Cerrar sesión" llama `signOut`; Escape cierra y devuelve el foco; cambiar el tema no lo cierra.
+  - PageHeader: muestra el enlace para volver y el subtítulo solo si se le pasan.
+  - Shell: "Saltar al contenido" enfoca `<main>` sin cambiar la dirección; al pasar `authenticated()` a false navega a `/login`; "Abrir menú" abre el diálogo y una navegación lo cierra. *(Review Focus 2)*
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
-- [ ] **Step 3:** Implementar guards, rutas, NavMenu, Shell, Dashboard (`Bienvenido, {nombre}`) y NotFound (con enlace a `/`). En `app.spec.ts`, reemplazar la prueba que exige tres rutas y `redirectTo: ''`, y proveer un `SUPABASE_CLIENT` falso.
+- [ ] **Step 3:** Implementar guards, rutas, NavMenu, AccountMenu, PageHeader, Settings, Shell, Dashboard (`Bienvenido, {nombre}`) y NotFound (con enlace a `/`). En `app.spec.ts`, reemplazar la prueba que exige tres rutas y `redirectTo: ''`, y proveer un `SUPABASE_CLIENT` falso.
 - [ ] **Step 4:** `npm test -- --watch=false` y `npm run build` → Expected: PASS.
 - [ ] **Step 5:** Commit `feat(auth): add guards, protected routes and app shell`.
 
@@ -341,7 +351,7 @@ src/
 **Interfaces:**
 - Consumes: `AuthService.signIn/requestPasswordReset/changePassword/session/signOutNotice`, `Router`, query param `returnUrl`.
 - Comportamiento:
-  - **Login:** conservar el diseño actual y conectarle la lógica.
+  - **Login:** conservar el diseño actual y conectarle la lógica. **No cambiar las cifras fijas (1.240, 1.586 y 12) ni los círculos del panel:** el usuario decidió dejarlos así por ahora.
     - Campos `email` (required, email) y `password` (required).
     - El botón **conserva el texto "Iniciar sesión"**, pasa a `type="submit"` y, mientras envía, se deshabilita y muestra `loading loading-spinner` (`aria-hidden="true"`).
     - "¿Olvidaste tu contraseña?" pasa de botón a enlace hacia `/recuperar-contrasena`.
@@ -357,7 +367,7 @@ src/
   - PasswordRecovery y NewPassword siguen el estilo del login e incluyen `<app-theme-picker />`.
   - Accesibilidad: un `<h1>` por pantalla, `<label for>` en cada campo, clase `input` (más `input-error` si es inválido), errores en `<p class="text-error">` vinculados con `aria-describedby` y `aria-invalid`, foco al primer campo inválido al enviar y foco al error del servidor.
 - [ ] **Step 1: Tests que fallan:**
-  - Login: enviar vacío no llama `signIn` y muestra `El correo es obligatorio`; credenciales válidas llaman `signIn('a@b.com','12345678')` y navegan a `/usuarios` con `returnUrl=/usuarios`; `returnUrl=//malicious.com` navega a `/inicio`; un error muestra su texto en `[role=alert]`; doble clic llama `signIn` una sola vez; el ojo alterna el tipo del campo; no existe `#remember`; el botón dice `Iniciar sesión`.
+  - Login: enviar vacío no llama `signIn` y muestra `El correo es obligatorio`; credenciales válidas llaman `signIn('a@b.com','12345678')` y navegan a `/ajustes/usuarios` con `returnUrl=/ajustes/usuarios`; `returnUrl=//malicious.com` navega a `/inicio`; un error muestra su texto en `[role=alert]`; doble clic llama `signIn` una sola vez; el ojo alterna el tipo del campo; no existe `#remember`; el botón dice `Iniciar sesión`.
   - Actualizar en `login.spec.ts` las pruebas que esperan "Recordarme", botones sin función y `role="alert"` en el aviso fijo.
   - PasswordRecovery: tras enviar muestra el mensaje neutro exacto.
   - NewPassword: sin sesión muestra `El enlace venció o ya fue usado.` *(Review Focus 1)*; con sesión, contraseñas distintas muestran `Las contraseñas no coinciden` y no llaman `changePassword`; con `abc` muestra `Mínimo 8 caracteres`.
@@ -390,19 +400,20 @@ src/
 - Comportamiento:
   - **Errores de la función:** en respuestas 4xx/5xx, `invoke` devuelve un `FunctionsHttpError` cuyo cuerpo se lee con `await error.context.json()`; de ahí sale `message`. Si no se puede leer, usar el mensaje genérico.
   - **Rol al guardar:** `update` recibe el código (`cashier`) y obtiene el `role_id` de la tabla `roles` por `code`; no escribir los números en el código.
-  - **Abrir o recargar `:id/editar` y `:id/permisos`:** ambas pantallas cargan a la persona con `get(id)` y muestran estado de carga, error con "Reintentar" y, si no existe, `Usuario no encontrado` con enlace a `/usuarios`.
+  - **Abrir o recargar `:id/editar` y `:id/permisos`:** ambas pantallas cargan a la persona con `get(id)` y muestran estado de carga, error con "Reintentar" y, si no existe, `Usuario no encontrado` con enlace a `/ajustes/usuarios`.
   - **Propia cuenta:** tras guardar el propio nombre, llamar `AuthService.refresh()` para actualizar la barra superior.
-  - **Lista:** `<table class="table">` dentro de `overflow-x-auto`, con Nombre, Correo, Rol, Estado (`Activo` / `Inactivo` / `Invitación pendiente` como `badge` con texto) y menú de acciones por fila (`@angular/aria/menu`, apariencia `menu`, panel con el overlay de CDK): Editar, Permisos (oculto para super admin), Reenviar invitación (solo pendientes), Enviar restablecimiento, Desactivar/Reactivar (con `ConfirmDialog`; oculto en la propia cuenta). El resultado de cada acción se muestra con `NotificationsService`. Incluye estados de carga, error con "Reintentar" y botón "Invitar usuario".
-  - **Formulario:** crear = nombre (required), correo (required, email) y rol (`<select class="select">` nativo con los tres roles); editar = nombre y rol, con el correo de solo lectura y el rol deshabilitado en la propia cuenta. Al invitar: `Invitación enviada a {correo}`.
+  - **Lista:** encabezado con el total (`4 usuarios`) y la acción "Invitar usuario". En escritorio (`lg:`), `<table class="table">` con Nombre, Correo, Rol, Estado (`Activo` / `Inactivo` / `Invitación pendiente` como `badge` con texto) y menú de acciones por fila (`@angular/aria/menu`, apariencia `menu`, panel con el overlay de CDK): Editar, Permisos (oculto para super admin), Reenviar invitación (solo pendientes), Enviar restablecimiento, Desactivar/Reactivar (con `ConfirmDialog`; oculto en la propia cuenta). El resultado de cada acción se muestra con `NotificationsService`. Incluye estados de carga, error con "Reintentar" y lista vacía.
+  - **Lista en celular:** `<ul>` con una fila por persona: iniciales, nombre, rol y correo debajo, estado como `badge` y el mismo menú de acciones. No usa la flecha de los mockups, porque cada persona tiene varias acciones y no una ficha.
+  - **Formulario:** `PageHeader` con enlace para volver a "Usuarios"; tarjeta con las secciones "Identidad" (nombre, correo) y "Acceso" (rol). Crear = nombre (required), correo (required, email) y rol (`<select class="select">` nativo con los tres roles); editar = nombre y rol, con el correo de solo lectura y el rol deshabilitado en la propia cuenta. Al invitar: `Invitación enviada a {correo}`.
 - [ ] **Step 1: Tests que fallan:**
   - `invite` con un error cuyo `context.json()` devuelve `{ error: 'email_exists', message: 'Ya existe un usuario con ese correo' }` → `{ ok: false, message: 'Ya existe un usuario con ese correo' }`. *(Review Focus 4)*
   - `update` que devuelve 0 filas → `No tienes permiso para realizar esta acción.`; con error `42501` → el mismo mensaje. *(Review Focus 3)*
   - Lista: un pendiente muestra `Invitación pendiente` y `Reenviar invitación`; un super admin no muestra `Permisos`; la propia cuenta no muestra `Desactivar`; cancelar no desactiva y confirmar llama `deactivate(id)` una vez.
   - `update` con rol `cashier` envía el `role_id` que devuelve la tabla `roles`; `get` de un id inexistente → `{ ok: true, value: null }`.
-  - Formulario: abrir directamente `/usuarios/<id>/editar` carga los datos; un id inexistente muestra `Usuario no encontrado`; editar la propia cuenta llama `refresh()`; correo inválido no llama `invite`; el select ofrece los tres roles; una invitación exitosa navega a `/usuarios` y muestra `Invitación enviada a a@b.com`.
+  - Formulario: abrir directamente `/ajustes/usuarios/<id>/editar` carga los datos; un id inexistente muestra `Usuario no encontrado`; editar la propia cuenta llama `refresh()`; correo inválido no llama `invite`; el select ofrece los tres roles; una invitación exitosa navega a `/ajustes/usuarios` y muestra `Invitación enviada a a@b.com`.
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar.
-- [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con `supabase functions serve` activo: invitar a un cajero; abrir la invitación e intentar ir a `/inicio` sin crear contraseña (debe volver a `/nueva-contrasena`); crearla y entrar; confirmar que no ve "Usuarios" ni puede abrir `/usuarios`; desactivarlo como super admin y confirmar que, al volver a su pestaña, sale al login con `Tu cuenta fue desactivada`.
+- [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con `supabase functions serve` activo: invitar a un cajero; abrir la invitación e intentar ir a `/inicio` sin crear contraseña (debe volver a `/nueva-contrasena`); crearla y entrar; confirmar que no ve "Usuarios" ni puede abrir `/ajustes/usuarios`; desactivarlo como super admin y confirmar que, al volver a su pestaña, sale al login con `Tu cuenta fue desactivada`.
 - [ ] **Step 5:** Commit `feat(users): add user list, invitations and editing`.
 
 ---
@@ -420,7 +431,7 @@ src/
   permissionsFor(userId: string): Promise<OperationResult<UserPermission[]>>;   // solo permisos con assignable = true
   setPermission(userId: string, permissionId: number, adjustment: 'grant' | 'revoke' | 'none'): Promise<OperationResult>; // 'none' = delete
   ```
-- Comportamiento: el título muestra el nombre de la persona, cargada con `get(id)` (Task 8); lista agrupada por `module`, con `moduleLabel` como título; cada permiso con un `<fieldset>` cuya `<legend>` es la descripción y tres radios nativos (`join` con `join-item btn`): `Según rol`, `Conceder`, `Revocar`, y el estado efectivo (`Tiene el permiso` / `No tiene el permiso`). Si falla el guardado, la opción vuelve a su valor anterior y se muestra el error. Sin permisos asignables: `No hay permisos ajustables todavía. Se agregarán con cada módulo.`
+- Comportamiento: `PageHeader` con el nombre de la persona como subtítulo, cargada con `get(id)` (Task 8), y enlace para volver a "Usuarios"; una tarjeta por módulo; lista agrupada por `module`, con `moduleLabel` como título; cada permiso con un `<fieldset>` cuya `<legend>` es la descripción y tres radios nativos (`join` con `join-item btn`): `Según rol`, `Conceder`, `Revocar`, y el estado efectivo (`Tiene el permiso` / `No tiene el permiso`). Si falla el guardado, la opción vuelve a su valor anterior y se muestra el error. Sin permisos asignables: `No hay permisos ajustables todavía. Se agregarán con cada módulo.`
 - [ ] **Step 1: Tests que fallan:**
   - `setPermission(u, 3, 'revoke')` llama `upsert` con `{ user_id: u, permission_id: 3, type: 'revoke' }`; `'none'` llama `delete` con `user_id = u` y `permission_id = 3`, y 0 filas devueltas → `No tienes permiso para realizar esta acción.` *(Review Focus 3)*
   - `permissionsFor` calcula `effective`: `inheritedFromRole = true` con `revoke` ⇒ false; `inheritedFromRole = false` con `grant` ⇒ true.

@@ -203,14 +203,15 @@ src/
         idle.service.ts            # cierre por inactividad
         auth-errors.ts             # errores traducidos al español
         auth.models.ts             # UserProfile, RoleCode, PermissionCode
-      layout/                      # shell.ts y nav-menu/
+      layout/                      # shell.ts, nav-menu/, account-menu/
     shared/
       directives/has-permission.directive.ts   # *hasPermission="'users.manage'"
-      components/                  # notifications/, confirm-dialog/, theme-picker/
+      components/                  # notifications/, confirm-dialog/, page-header/, theme-picker/
     features/
       home/                        # portada pública
       auth/                        # login/, password-recovery/, new-password/
       dashboard/                   # panel interno (placeholder)
+      settings/                    # enlaces de configuración
       users/                       # user-list/, user-form/, user-permissions/
       not-found/
 supabase/
@@ -237,6 +238,13 @@ supabase/
   - `permissionGuard` → si falta un permiso de `data.permissions`, va a `/inicio` con un aviso.
 - **Salida**: al terminar la sesión por cualquier motivo, el Shell navega a `/login`.
 
+### Layout interno
+
+Según los mockups del cliente: barra con la marca y un círculo de iniciales que abre la cuenta (nombre,
+rol, tema y salida); menú con dos grupos, trabajo diario y configuración, fijo en escritorio y
+desplegable en celular. "Usuarios" son las cuentas del personal, va dentro de "Ajustes" y es distinto de
+"Miembros", que son los socios y tendrá su propio módulo.
+
 ### Rutas
 
 ```
@@ -245,7 +253,8 @@ supabase/
 'nueva-contrasena'               [authReadyGuard]
 ''  (Shell)                      [authenticatedGuard]
    'inicio'                                     (features/dashboard)
-   'usuarios'  [permissionGuard: users.manage]  (features/users)
+   'ajustes'           [permissionGuard: users.manage]  (features/settings)
+   'ajustes/usuarios'  [permissionGuard: users.manage]  (features/users)
 '**'                                            (features/not-found)
 ```
 
