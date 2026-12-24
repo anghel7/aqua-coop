@@ -1,0 +1,52 @@
+<button
+  #trigger
+  ngCombobox
+  #combobox="ngCombobox"
+  [(expanded)]="expanded"
+  type="button"
+  class="btn btn-ghost btn-sm"
+  aria-label="Tema visual"
+>
+  Tema
+</button>
+<ng-template ngComboboxPopup [combobox]="combobox">
+  <ng-template
+    [cdkConnectedOverlay]="{ origin: trigger, usePopover: 'inline' }"
+    [cdkConnectedOverlayOpen]="true"
+  >
+    <div
+      ngComboboxWidget
+      ngListbox
+      #listbox="ngListbox"
+      aria-label="Tema visual"
+      focusMode="activedescendant"
+      selectionMode="explicit"
+      [activeDescendant]="listbox.activeDescendant()"
+      [value]="[theme.preference()]"
+      (valueChange)="choose($event)"
+      (click)="onClick($event)"
+      (keydown.enter)="close()"
+      class="menu w-56 rounded-box border border-base-300 bg-base-100 text-base-content shadow-lg"
+    >
+      <div ngOption value="system" label="Sistema" [class]="optionClass">
+        <span>Sistema</span>
+        @if (theme.preference() === 'system') {
+          <span aria-hidden="true">✓</span>
+        }
+      </div>
+      @for (g of groups; track g.id) {
+        <div role="group" [attr.aria-labelledby]="'g-' + g.id">
+          <span class="menu-title block" [id]="'g-' + g.id">{{ g.label }}</span>
+          @for (t of g.themes; track t.id) {
+            <div ngOption [value]="t.id" [label]="t.label" [class]="optionClass">
+              <span>{{ t.label }}</span>
+              @if (theme.preference() === t.id) {
+                <span aria-hidden="true">✓</span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+</ng-template>
