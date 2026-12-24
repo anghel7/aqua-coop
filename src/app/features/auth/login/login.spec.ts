@@ -74,7 +74,7 @@ describe('Login', () => {
     expect(root.querySelector('#remember.checkbox')).not.toBeNull();
     expect(root.querySelector('.btn-primary')).not.toBeNull();
     expect(root.querySelector('.alert[role="alert"]')).not.toBeNull();
-    expect(root.querySelector('.alert span.text-info-content')).not.toBeNull();
+    expect(root.querySelector('.alert span.text-base-content')).not.toBeNull();
     expect(
       [...root.querySelectorAll('svg')].every(
         (icon) => icon.getAttribute('aria-hidden') === 'true',
@@ -101,14 +101,18 @@ describe('Login', () => {
   it('keeps the visual buttons inert', () => {
     const root = fixture.nativeElement as HTMLElement;
     const password = root.querySelector<HTMLInputElement>('#password');
-    const initialThemeClass = root.querySelector<HTMLElement>('.login-page')?.className;
 
     expect(password).not.toBeNull();
     root.querySelector<HTMLButtonElement>('[data-action="toggle-password"]')?.click();
-    root.querySelector<HTMLButtonElement>('[data-action="theme-dark"]')?.click();
     root.querySelector<HTMLButtonElement>('[data-action="sign-in"]')?.click();
 
     expect(password?.type).toBe('password');
-    expect(root.querySelector<HTMLElement>('.login-page')?.className).toBe(initialThemeClass);
+  });
+
+  it('muestra el selector de temas toggle', () => {
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('app-theme-picker')).not.toBeNull();
+    expect(root.querySelectorAll('app-theme-picker button')).toHaveLength(2);
   });
 });

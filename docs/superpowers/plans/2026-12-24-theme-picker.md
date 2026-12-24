@@ -254,7 +254,7 @@ git commit -m "feat(theme): add theme service with system preference"
 - Consumes: `ThemeService.group`, `ThemeService.setPreference`, `SYSTEM_THEMES`.
 - Produces: `ThemePicker`, selector `app-theme-picker`, `variant = input<'toggle' | 'menu'>('toggle')`.
 
-- [ ] **Step 1: Escribir los tests del componente**
+- [x] **Step 1: Escribir los tests del componente**
 
 Con la preparación de la Task 1, Step 2. `preference()` se lee de `TestBed.inject(ThemeService)`.
 
@@ -266,12 +266,12 @@ Con la preparación de la Task 1, Step 2. `preference()` se lee de `TestBed.inje
 | el sol pone light | clic en `[data-action="theme-light"]` → `preference()` es `'light'` |
 | resalta el sol con Nord activo | `setPreference('nord')` → "Tema claro" con `aria-pressed="true"`; `preference()` sigue en `'nord'` |
 
-- [ ] **Step 2: Verificar que fallan**
+- [x] **Step 2: Verificar que fallan**
 
 Run: `npx ng test --watch=false --include='**/theme-picker.spec.ts'`
 Expected: FAIL, no existe `theme-picker`.
 
-- [ ] **Step 3: Implementar `ThemePicker`**
+- [x] **Step 3: Implementar `ThemePicker`**
 
 Mover desde `login.html` el `<div role="group" aria-label="Tema visual">` con sus dos botones y SVG, conservando los `data-action`, `aria-label` y las clases del contenedor.
 
@@ -280,12 +280,12 @@ Mover desde `login.html` el `<div role="group" aria-label="Tema visual">` con su
 - Activo es el botón cuyo grupo coincide con `ThemeService.group()`. Lleva `aria-pressed="true"` y `btn-neutral btn-active`; el otro, `aria-pressed="false"` y `btn-ghost`. Ambos conservan `btn btn-square btn-sm`. Usar enlaces `[class.…]`, no `ngClass`.
 - Declarar ya el parámetro `variant`; en esta tarea siempre se muestran sol y luna. La Task 3 lo conecta.
 
-- [ ] **Step 4: Usarlo en el login**
+- [x] **Step 4: Usarlo en el login**
 
 - `<app-theme-picker />` ocupa el lugar del bloque movido e `imports` incluye `ThemePicker`.
 - En el aviso "Acceso solo para personal autorizado", cambiar `text-info-content` por `text-base-content` en el icono y en el texto. En `dracula` el contraste actual es 1,62:1; con el cambio, 10,92:1.
 
-- [ ] **Step 5: Ajustar `login.spec.ts`**
+- [x] **Step 5: Ajustar `login.spec.ts`**
 
 - "keeps the visual buttons inert": quitar el clic en `theme-dark` y la comprobación de `initialThemeClass`; conservar contraseña e inicio de sesión.
 - El selector `.alert span.text-info-content` pasa a `.alert span.text-base-content`.
@@ -296,7 +296,7 @@ Mover desde `login.html` el `<div role="group" aria-label="Tema visual">` con su
 Run: `npx ng test --watch=false` y `npx ng build`
 Expected: todo pasa. Pedir al usuario que compruebe, con `npm start` y en `/login`: sol y luna cambian el tema, la elección sigue al recargar, no hay destello y AXE no reporta errores en `light` ni en `dracula`.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add docs/superpowers/plans src/app/shared/components/theme-picker src/app/features/auth/login
