@@ -71,10 +71,10 @@ Están en `.agents/skills/`. Si el motor no carga skills, abrir estos archivos c
 
 ## Preparación
 
-- [ ] `git status --short` no muestra nada y `git log --oneline` incluye `cdeda14 fix(login): center the form within the panel`. Si falta, detenerse: el repositorio no está actualizado.
-- [ ] `git switch -c feat/theme-picker`
-- [ ] `npm ci`
-- [ ] `npx ng test --watch=false` → 24 tests pasan y 3 quedan en "todo". Es la base antes de los cambios.
+- [x] `git status --short` no muestra nada y `git log --oneline` incluye `cdeda14 fix(login): center the form within the panel`. Si falta, detenerse: el repositorio no está actualizado.
+- [x] `git switch -c feat/theme-picker`
+- [x] `npm ci`
+- [x] `npx ng test --watch=false` → 24 tests pasan y 3 quedan en "todo". Es la base antes de los cambios.
 
 Al marcar casillas cambia este archivo: incluirlo en el commit de cada tarea.
 
@@ -89,16 +89,16 @@ Al marcar casillas cambia este archivo: incluirlo en el commit de cada tarea.
 
 **Interfaces — Produces:** lo exportado por los dos archivos del Step 4.
 
-- [ ] **Step 1: Instalar los paquetes**
+- [x] **Step 1: Instalar los paquetes**
 
 Run: `npm install @angular/aria@^22.3.5 @angular/cdk@^22.3.5`
 Expected: ambos en `dependencies`; `npx ng test --watch=false` sigue pasando.
 
-- [ ] **Step 2: Escribir los tests del servicio**
+- [x] **Step 2: Escribir los tests del servicio**
 
 Preparación, igual en `theme-picker.spec.ts` y `theme-menu.spec.ts`:
 
-- `const dark$ = new BehaviorSubject({ matches: false, breakpoints: {} })`, nuevo en cada test, y el proveedor `{ provide: BreakpointObserver, useValue: { observe: () => dark$ } }` (`@angular/cdk/layout`).
+- `dark$ = new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} })`, nuevo en cada test (el tipo explícito es necesario; `BreakpointState` viene de `@angular/cdk/layout`), y el proveedor `{ provide: BreakpointObserver, useValue: { observe: () => dark$ } }` (`@angular/cdk/layout`).
 - `const storage = document.defaultView!.localStorage`, con `storage.clear()` antes de cada test. No usar el `localStorage` global: en Node puede ser otro distinto.
 - `html` es `document.documentElement`; llamar a `TestBed.tick()` antes de leer su `data-theme`.
 - Un "servicio nuevo" se obtiene con `TestBed.resetTestingModule()`, configurando de nuevo el proveedor e inyectando otra vez.
@@ -114,12 +114,12 @@ Preparación, igual en `theme-picker.spec.ts` y `theme-menu.spec.ts`:
 | descarta un valor desconocido | guardado `'retro'` → `preference()` es `'system'` |
 | funciona con localStorage bloqueado | `getItem` y `setItem` lanzan → no hay error y `setPreference('dim')` deja `theme()` en `'dim'` |
 
-- [ ] **Step 3: Verificar que fallan**
+- [x] **Step 3: Verificar que fallan**
 
 Run: `npx ng test --watch=false --include='**/theme.service.spec.ts'`
 Expected: FAIL, no existe `theme.service`.
 
-- [ ] **Step 4: Implementar `themes.ts` y `ThemeService`**
+- [x] **Step 4: Implementar `themes.ts` y `ThemeService`**
 
 `src/app/core/theme/themes.ts`:
 
@@ -204,12 +204,12 @@ export class ThemeService {
 
 `BreakpointObserver` se usa en lugar de `matchMedia` porque también funciona donde esa función no existe, como en los tests.
 
-- [ ] **Step 5: Activar los temas y arrancar el servicio**
+- [x] **Step 5: Activar los temas y arrancar el servicio**
 
 - En `src/styles.css`, la opción `themes` queda `light --default, nord, emerald, dracula, night, dim;`. No cambiar `include`.
 - En `src/app/app.ts`, agregar a la clase `App` un `constructor() { inject(ThemeService); }`, para que el tema rija en todas las rutas.
 
-- [ ] **Step 6: Evitar el destello al recargar**
+- [x] **Step 6: Evitar el destello al recargar**
 
 En el `<head>` de `src/index.html`, antes de `</head>`:
 
@@ -229,12 +229,12 @@ En el `<head>` de `src/index.html`, antes de `</head>`:
 </script>
 ```
 
-- [ ] **Step 7: Verificar**
+- [x] **Step 7: Verificar**
 
 Run: `npx ng test --watch=false` y `npx ng build`
 Expected: todo pasa. El build ya mostraba antes un aviso de tamaño en `home.css`; no es de esta tarea. Los botones del login todavía no cambian el tema: eso llega en la Task 2.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add docs/superpowers/plans package.json package-lock.json src/styles.css src/index.html src/app/app.ts src/app/core/theme
