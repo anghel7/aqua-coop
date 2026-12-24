@@ -100,7 +100,7 @@ role_permissions               -- permisos por defecto de cada rol
 
 profiles                       -- 1:1 con auth.users
   id            uuid PK FK auth.users ON DELETE CASCADE
-  full_name     text NOT NULL
+  full_name     text NOT NULL CHECK (btrim(full_name) <> '')
   role_id       FK roles NOT NULL
   active        boolean NOT NULL DEFAULT true
   password_set  boolean NOT NULL DEFAULT false  -- true cuando la persona creó su contraseña
@@ -123,7 +123,7 @@ El **super administrador** es un caso especial: `has_permission()` devuelve `tru
 permiso si el usuario es `super_admin` activo. No se le aplican ajustes (la UI no los ofrece y un
 trigger lo impide).
 
-### Funciones SQL (`SECURITY DEFINER`, `search_path` fijado, solo para autenticados)
+### Funciones SQL (`SECURITY DEFINER`, `search_path` fijado, solo para autenticados salvo indicación)
 
 - `has_permission(p_code text) returns boolean` — para `auth.uid()`. Usada en políticas RLS.
 - `is_super_admin() returns boolean`.
@@ -131,6 +131,7 @@ trigger lo impide).
   los códigos existentes).
 - `list_users()` — usuarios con correo y estado de invitación; solo super administrador.
 - `mark_password_set()` — registra que el propio usuario creó su contraseña.
+- `staff_email_exists(p_email text)` — si ya hay una cuenta con perfil para ese correo; solo para la Edge Function.
 
 ### Políticas RLS
 
@@ -166,11 +167,16 @@ Crear usuarios en Supabase Auth requiere la clave secreta, que nunca va al front
 `admin-users` (Deno, en `supabase/functions/`) ofrece estas acciones:
 
 - **`invite`**: `auth.admin.inviteUserByEmail(email, { redirectTo: <app>/nueva-contrasena })` + fila en
-  `profiles` con nombre y rol. Si falla el perfil, se borra el usuario de Auth.
+  `profiles` con nombre y rol. Antes comprueba que el correo no tenga cuenta, porque Supabase no da error al
+  invitar a alguien pendiente. Si falla el perfil no se borra nada: se repite la invitación.
 - **`resend_invitation`**: para quien aún no creó su contraseña. Si ya abrió la invitación, Supabase no
   permite reinvitarlo y se le envía un enlace de recuperación, que lleva a la misma pantalla.
-- **`deactivate` / `reactivate`**: cambia `active` y además banea/desbanea al usuario en Auth.
+- **`deactivate` / `reactivate`**: cambia `active` y además banea/desbanea al usuario en Auth. Al desactivar,
+  primero el perfil; al reactivar, primero el desbaneo. Si falla a la mitad, se puede repetir.
 - **`send_password_reset`**: el super administrador envía el correo de recuperación a un usuario.
+
+No se envían correos a usuarios desactivados. La función usa las claves nuevas de Supabase (publishable y
+secret), porque `anon` y `service_role` se retiran a principios de 2027.
 
 Cada invocación valida el JWT del llamador y verifica que sea super administrador antes de usar el
 cliente con la clave secreta.
@@ -279,6 +285,7 @@ deshabilitado + indicador mientras se envía.
 - **Alta de personal:** el super administrador ingresa nombre, correo y rol; la persona recibe una
   invitación por correo, abre el enlace y define su contraseña en `/nueva-contrasena`. Nadie más
   conoce nunca su contraseña.
+- **Vencimiento:** los enlaces de invitación y de recuperación duran 24 horas.
 - **Estado "invitación pendiente"** en la lista de usuarios (`profiles.password_set = false`,
   aunque ya haya abierto el enlace), con acción "reenviar invitación".
 - **"Olvidé mi contraseña"** en el login: `resetPasswordForEmail` → enlace a `/nueva-contrasena`.
