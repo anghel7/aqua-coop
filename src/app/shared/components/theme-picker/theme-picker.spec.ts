@@ -92,13 +92,13 @@ describe('ThemePicker', () => {
     expect(service.preference()).toBe('nord');
   });
 
-  it('muestra el menú cuando variant es menu', () => {
+  it('muestra el menú cuando variant es menu', async () => {
     fixture.componentRef.setInput('variant', 'menu');
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(root.querySelector('app-theme-menu')).not.toBeNull();
+    await vi.waitFor(() => expect(root.querySelector('app-theme-menu')).not.toBeNull());
     expect(root.querySelector('[aria-label="Tema claro"]')).toBeNull();
     expect(root.querySelector('[aria-label="Tema oscuro"]')).toBeNull();
   });

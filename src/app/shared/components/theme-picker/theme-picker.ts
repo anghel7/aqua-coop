@@ -8,7 +8,11 @@ import { ThemeMenu } from './theme-menu';
   imports: [ThemeMenu],
   template: `
     @if (variant() === 'menu') {
-      <app-theme-menu />
+      @defer (on immediate) {
+        <app-theme-menu />
+      } @placeholder {
+        <span class="btn btn-ghost btn-sm" aria-hidden="true">Tema</span>
+      }
     } @else {
       <div class="flex items-center gap-1" role="group" aria-label="Tema visual">
         <button
