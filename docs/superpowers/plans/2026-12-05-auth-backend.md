@@ -191,8 +191,8 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 ### Task 4: Edge Function `admin-users` y plantillas de correo
 
 **Files:**
-- Create: `supabase/functions/admin-users/handler.ts`, `handler.test.ts`, `index.ts`, `supabase/templates/invitation.html`, `supabase/templates/recovery.html`
-- Modify: `supabase/config.jsonc` (`auth.email.template.invite` y `auth.email.template.recovery` con `subject` en español y `content_path`), `package.json` (devDependency `deno`; script `"fn:test": "deno test supabase/functions"`), `.gitignore` (`supabase/functions/.env.local`)
+- Create: `supabase/functions/admin-users/handler.ts`, `handler.test.ts`, `index.ts`, `deno.json` (aísla la función del `package.json` de Angular), `supabase/templates/invitation.html`, `supabase/templates/recovery.html`
+- Modify: `supabase/config.jsonc` (`auth.email.template.invite` y `auth.email.template.recovery` con `subject` en español y `content_path`), `package.json` (devDependency `deno`; script `"fn:test": "deno test --no-lock --config supabase/functions/admin-users/deno.json supabase/functions"`), `.gitignore` (`supabase/functions/.env.local`)
 
 **Interfaces:**
 - Produces (contrato HTTP, `POST /functions/v1/admin-users`, header `Authorization: Bearer <jwt del usuario>`):
