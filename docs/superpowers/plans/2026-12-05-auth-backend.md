@@ -141,7 +141,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - `public.mark_password_set() returns void` — pone `password_set = true` solo en el perfil del llamador. Se necesita porque Supabase no distingue una sesión abierta con la invitación de una normal.
   - `public.staff_email_exists(p_email text) returns boolean` — `true` si hay un **perfil** cuyo usuario de Auth tiene ese correo, sin distinguir mayúsculas. Ejecutable **solo** por `service_role`; la usa la Edge Function antes de invitar. Mira el perfil y no solo Auth, para poder repetir una invitación que falló antes de crear el perfil.
 
-- [ ] **Step 1: Test que falla** — `002_functions.test.sql`. Insertar los permisos de prueba `tests.view`, `tests.edit` y `tests.extra`, y asignar los dos primeros a `cashier`:
+- [x] **Step 1: Test que falla** — `002_functions.test.sql`. Insertar los permisos de prueba `tests.view`, `tests.edit` y `tests.extra`, y asignar los dos primeros a `cashier`:
   - cajero sin ajustes: `has_permission('tests.view')` = true; `has_permission('users.manage')` = false.
   - con `revoke` de `tests.view`: false; `my_permissions()` = `{tests.edit}`.
   - con `grant` de `tests.extra`: true.
@@ -152,10 +152,10 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - `list_users()` como cajero → `42501`; como super admin devuelve los usuarios creados por la prueba.
   - `mark_password_set()` como cajero cambia solo su perfil, y su `invitation_pending` pasa a false.
   - `staff_email_exists`: como `service_role`, true para el correo de un usuario con perfil (también escrito en mayúsculas y también si está pendiente) y false para un usuario de Auth sin perfil; como cajero → `42501`.
-- [ ] **Step 2:** `npm run db:test` → Expected: FAIL (funciones inexistentes).
-- [ ] **Step 3:** Implementar la migración.
-- [ ] **Step 4:** `npm run db:reset && npm run db:test` → Expected: PASS.
-- [ ] **Step 5:** Commit `feat(db): add permission and user listing functions`.
+- [x] **Step 2:** `npm run db:test` → Expected: FAIL (funciones inexistentes).
+- [x] **Step 3:** Implementar la migración.
+- [x] **Step 4:** `npm run db:reset && npm run db:test` → Expected: PASS.
+- [x] **Step 5:** Commit `feat(db): add permission and user listing functions`.
 
 ---
 

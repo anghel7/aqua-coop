@@ -1,5 +1,5 @@
 begin;
-select plan(36);
+select plan(43);
 
 -- Fixtures
 select set_config('tests.admin', tests.create_user('admin@functions.test', 'super_admin')::text, true);
@@ -155,6 +155,29 @@ select results_eq(
      where email like '%@functions.test' and not invitation_pending order by email collate "C" $$,
   $$ values ('adjusted@functions.test'), ('cashier@functions.test') $$,
   'only the caller stops being pending'
+);
+
+-- staff_email_exists(): only the Edge Function (service_role) may call it
+select tests.as_admin();
+insert into auth.users (id, email) values (gen_random_uuid(), 'no-profile@functions.test');
+
+select set_config('role', 'service_role', true);
+select is(public.staff_email_exists('reader@functions.test'), true, 'a pending user counts as existing');
+select is(public.staff_email_exists('  READER@Functions.Test '), true, 'case and outer spaces are ignored');
+select is(public.staff_email_exists('inactive-cashier@functions.test'), true, 'an inactive user counts as existing');
+select is(public.staff_email_exists('no-profile@functions.test'), false, 'an auth user without a profile can be invited again');
+select is(public.staff_email_exists('nobody@functions.test'), false, 'an unknown email is false');
+
+select tests.as_user(current_setting('tests.admin')::uuid);
+select throws_ok(
+  $$ select public.staff_email_exists('reader@functions.test') $$,
+  '42501', null, 'signed-in users cannot call it, not even a super admin'
+);
+
+select tests.as_anon();
+select throws_ok(
+  $$ select public.staff_email_exists('reader@functions.test') $$,
+  '42501', null, 'anon cannot call staff_email_exists'
 );
 
 select tests.as_admin();

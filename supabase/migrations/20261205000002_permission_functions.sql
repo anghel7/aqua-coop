@@ -115,3 +115,24 @@ $$;
 
 revoke execute on function public.mark_password_set() from public, anon, service_role;
 grant execute on function public.mark_password_set() to authenticated;
+
+-- True when the email already belongs to someone with a profile. The admin-users Edge Function calls
+-- it before inviting, because Supabase does not fail when inviting a pending user again.
+-- An auth user without a profile is a half-finished invitation: it returns false so it can be repeated.
+create or replace function public.staff_email_exists(p_email text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from auth.users u
+    join public.profiles p on p.id = u.id
+    where lower(u.email) = lower(btrim(p_email))
+  );
+$$;
+
+revoke execute on function public.staff_email_exists(text) from public, anon, authenticated;
+grant execute on function public.staff_email_exists(text) to service_role;
