@@ -22,7 +22,7 @@
 - Formato de permisos: `module.action`. Catálogo inicial: `users.manage` (`assignable = false`). `cashier` y `meter_reader` empiezan sin permisos; cada módulo futuro agrega los suyos por migración.
 - Los errores lanzados por triggers usan un código estable en inglés como mensaje (tabla del contrato); el frontend los traduce.
 - Contraseña mínima: 8 caracteres.
-- Los enlaces de invitación y de recuperación vencen a las 24 horas (`otp_expiry = 86400`; por defecto sería 1 hora).
+- Los enlaces de invitación y de recuperación vencen a las 24 horas (`otp_expiry: 86400`; por defecto sería 1 hora).
 - **Nada borra usuarios de Auth**, ni siquiera al deshacer una invitación fallida: borrar en Auth también borra el perfil y sus permisos.
 - Los usuarios no se borran: se desactivan (`profiles.active = false` + ban en Auth).
 - Commits en inglés con prefijo convencional, más la línea de coautoría que corresponda a quien implemente.
@@ -64,7 +64,7 @@ Si cambia un nombre, parámetro o respuesta, actualizar también el plan de fron
 
 ```
 supabase/
-  config.toml                                   # Task 1, Task 4
+  config.jsonc                                  # Task 1, Task 4
   migrations/
     20261205000001_auth_schema.sql              # tablas, grants, roles y permisos iniciales (Task 1)
     20261205000002_permission_functions.sql     # Task 2
@@ -90,7 +90,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 ### Task 1: Stack local de Supabase y esquema base
 
 **Files:**
-- Create: `supabase/config.toml` (vía `npx supabase init`), `supabase/migrations/20261205000001_auth_schema.sql`, `supabase/tests/000_setup.test.sql`, `supabase/tests/001_schema.test.sql`
+- Create: `supabase/config.jsonc` (vía `npx supabase init`), `supabase/migrations/20261205000001_auth_schema.sql`, `supabase/tests/000_setup.test.sql`, `supabase/tests/001_schema.test.sql`
 - Modify: `package.json` (devDependency `supabase`; scripts `db:start`, `db:reset`, `db:test`)
 
 **Interfaces:**
@@ -103,7 +103,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 - Produces (datos en la migración): los tres roles y el permiso 1 `users.manage` (`module = 'users'`, `module_label = 'Usuarios'`, `description = 'Gestionar usuarios'`, `assignable = false`).
 - Produces (helpers, esquema `tests`): `tests.create_user(p_email text, p_role text) returns uuid` (inserta en `auth.users` y `profiles`), `tests.as_user(p_id uuid)` (rol `authenticated` y `request.jwt.claims` con `sub`), `tests.as_anon()`, `tests.as_admin()` (vuelve a `postgres`, sin claims). Los helpers deben poder ejecutarse también después de cambiar de rol.
 
-- [ ] **Step 1:** `npm i -D supabase`, `npx supabase init`. En `config.toml`: `[auth] minimum_password_length = 8`, `enable_signup = false`, `site_url = "http://localhost:4200"`, `additional_redirect_urls = ["http://localhost:4200/nueva-contrasena"]`; `[db.seed] enabled = false`. En `[auth.email]`: `otp_expiry = 86400`, y no desactivar `enable_signup`, porque deshabilita el ingreso por correo. Scripts: `"db:start": "supabase start"`, `"db:reset": "supabase db reset"`, `"db:test": "supabase test db"`. Ejecutar `npm run db:start` → Expected: muestra API URL, publishable key y URL de la bandeja de correo local.
+- [ ] **Step 1:** `npm i -D supabase`, `npx supabase init`. En `config.jsonc` (la CLI 3 usa este formato en vez de `config.toml`): en `auth`, `minimum_password_length: 8`, `enable_signup: false`, `site_url: "http://localhost:4200"`, `additional_redirect_urls: ["http://localhost:4200/nueva-contrasena"]`; en `db.seed`, `enabled: false`. En `auth.email`: `otp_expiry: 86400`, y no desactivar `enabled`, porque deshabilita el ingreso por correo. Scripts: `"db:start": "supabase start"`, `"db:reset": "supabase db reset"`, `"db:test": "supabase test db"`. Ejecutar `npm run db:start` → Expected: muestra API URL, publishable key y URL de la bandeja de correo local.
 - [ ] **Step 2:** `000_setup.test.sql`: crea la extensión `pgtap` y el esquema `tests` con sus helpers **fuera** de la transacción, y termina con una prueba mínima (`begin; select plan(1); select ok(true, 'helpers installed'); select * from finish(); rollback;`). Es el único archivo que persiste cambios, y solo en la base local; se ejecuta primero por orden alfabético.
 - [ ] **Step 3: Test que falla** — `001_schema.test.sql` (`begin; select plan(n); ... select * from finish(); rollback;`, igual que los siguientes):
   - `has_table` para las 5 tablas; `col_is_pk('public','user_permissions', array['user_id','permission_id'])`.
@@ -185,7 +185,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 
 **Files:**
 - Create: `supabase/functions/admin-users/handler.ts`, `handler.test.ts`, `index.ts`, `supabase/templates/invitation.html`, `supabase/templates/recovery.html`
-- Modify: `supabase/config.toml` (`[auth.email.template.invite]` y `[auth.email.template.recovery]` con `subject` en español y `content_path`), `package.json` (devDependency `deno`; script `"fn:test": "deno test supabase/functions"`), `.gitignore` (`supabase/functions/.env.local`)
+- Modify: `supabase/config.jsonc` (`auth.email.template.invite` y `auth.email.template.recovery` con `subject` en español y `content_path`), `package.json` (devDependency `deno`; script `"fn:test": "deno test supabase/functions"`), `.gitignore` (`supabase/functions/.env.local`)
 
 **Interfaces:**
 - Produces (contrato HTTP, `POST /functions/v1/admin-users`, header `Authorization: Bearer <jwt del usuario>`):
