@@ -1,11 +1,30 @@
 begin;
-select plan(6);
+select plan(18);
 
 -- Fixtures
 select set_config('tests.admin', tests.create_user('admin@functions.test', 'super_admin')::text, true);
 select set_config('tests.inactive_admin', tests.create_user('inactive-admin@functions.test', 'super_admin')::text, true);
 select set_config('tests.cashier', tests.create_user('cashier@functions.test', 'cashier')::text, true);
-update public.profiles set active = false where id = current_setting('tests.inactive_admin')::uuid;
+select set_config('tests.adjusted', tests.create_user('adjusted@functions.test', 'cashier')::text, true);
+select set_config('tests.inactive_cashier', tests.create_user('inactive-cashier@functions.test', 'cashier')::text, true);
+select set_config('tests.reader', tests.create_user('reader@functions.test', 'meter_reader')::text, true);
+update public.profiles set active = false
+where id in (current_setting('tests.inactive_admin')::uuid, current_setting('tests.inactive_cashier')::uuid);
+
+-- Cashiers get tests.view and tests.edit from their role; nobody gets tests.extra by default.
+insert into public.permissions (id, code, description, module, module_label)
+values (901, 'tests.view', 'Ver pruebas', 'tests', 'Pruebas'),
+       (902, 'tests.edit', 'Editar pruebas', 'tests', 'Pruebas'),
+       (903, 'tests.extra', 'Extra de pruebas', 'tests', 'Pruebas');
+insert into public.role_permissions (role_id, permission_id)
+select r.id, p.id from public.roles r, public.permissions p
+where r.code = 'cashier' and p.code in ('tests.view', 'tests.edit');
+
+-- The adjusted cashier loses tests.view and gains tests.extra.
+insert into public.user_permissions (user_id, permission_id, type)
+values (current_setting('tests.adjusted')::uuid, 901, 'revoke'),
+       (current_setting('tests.adjusted')::uuid, 903, 'grant'),
+       (current_setting('tests.inactive_cashier')::uuid, 903, 'grant');
 
 -- is_super_admin()
 select tests.as_user(current_setting('tests.admin')::uuid);
@@ -26,5 +45,36 @@ select throws_ok('select public.is_super_admin()', '42501', null, 'anon cannot c
 select tests.as_admin();
 select is(public.is_super_admin(), false, 'without a signed-in user the answer is false, not null');
 
+-- has_permission()
+select tests.as_user(current_setting('tests.cashier')::uuid);
+select is(public.has_permission('tests.view'), true, 'the role gives the permission');
+select is(public.has_permission('tests.extra'), false, 'the role does not give this one');
+select is(public.has_permission('users.manage'), false, 'a cashier cannot manage users');
+select is(public.has_permission('does.not_exist'), false, 'an unknown permission is false');
+
+select tests.as_user(current_setting('tests.adjusted')::uuid);
+select is(public.has_permission('tests.view'), false, 'a revoke removes a role permission');
+select is(public.has_permission('tests.edit'), true, 'the other role permissions stay');
+select is(public.has_permission('tests.extra'), true, 'a grant adds a permission');
+
+select tests.as_user(current_setting('tests.inactive_cashier')::uuid);
+select is(
+  public.has_permission('tests.edit') or public.has_permission('tests.extra'), false,
+  'an inactive user has nothing, neither from the role nor granted'
+);
+
+select tests.as_user(current_setting('tests.reader')::uuid);
+select is(public.has_permission('tests.view'), false, 'another role does not get the cashier permissions');
+
+select tests.as_user(current_setting('tests.admin')::uuid);
+select is(public.has_permission('any.thing'), true, 'an active super admin has every permission');
+
+select tests.as_user(current_setting('tests.inactive_admin')::uuid);
+select is(public.has_permission('any.thing'), false, 'an inactive super admin has none');
+
+select tests.as_anon();
+select throws_ok($$ select public.has_permission('tests.view') $$, '42501', null, 'anon cannot call has_permission');
+
+select tests.as_admin();
 select * from finish();
 rollback;
