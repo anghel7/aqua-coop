@@ -488,10 +488,10 @@ src/
 ### Task 11: Documentación y verificación final
 
 **Files:**
-- Modify: `README.md`, `docs/pendientes.md`, `src/environments/environment.ts` (los valores reales los completa el usuario)
+- Modify: `README.md`, `README.es.md`, `docs/pendientes.md`, `src/environments/environment.ts` (los valores reales los completa el usuario)
 
 **Interfaces:** ninguna nueva.
 
-- [ ] **Step 1:** Completar en `README.md` (en español): `npm start`, `npm test` y cómo completar `environment.ts` con URL y publishable key (Project Settings → API). Marcar en `docs/pendientes.md` el menú completo de temas.
+- [ ] **Step 1:** Completar `README.md` (inglés) y `README.es.md` (traducción), y quitar de ambos el aviso de que la app no está conectada: `npm start`, `npm test` y cómo completar `environment.ts` con URL y publishable key (Project Settings → API). Marcar en `docs/pendientes.md` el menú completo de temas.
 - [ ] **Step 2:** Verificar con el backend local: `npm start` e iniciar sesión con el super admin local → Expected: entra a `/home`. Revisar con axe el Shell, la lista, el formulario y los permisos.
 - [ ] **Step 3:** Commit `docs: add frontend setup guide`.

@@ -82,7 +82,7 @@ supabase/
     index.ts                                    # Deno.serve → handle() (Task 4)
     handler.ts                                  # lógica pura con dependencias inyectadas (Task 4)
     handler.test.ts                             # Task 4
-README.md                                       # secciones de backend (Task 5)
+README.md, README.es.md                                   # guía del backend en inglés y su traducción (Task 5)
 ```
 
 No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los datos iniciales van en la migración.
@@ -257,11 +257,12 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 ### Task 5: Documentación de instalación y despliegue del backend
 
 **Files:**
-- Modify: `README.md`
+- Modify: `README.md` (inglés, versión principal)
+- Create: `README.es.md` (traducción; mismas secciones y comandos)
 
 **Interfaces:** ninguna nueva.
 
-- [ ] **Step 1:** Escribir en `README.md` (en español), secciones:
+- [x] **Step 1:** Escribir `README.md` en inglés y, una vez probado, traducirlo en `README.es.md`. Secciones:
   1. **Desarrollo local:** requisitos (Node, Docker), `npm install`, `npm run db:start`, `npm run db:reset`, crear el super admin local (sección 6, en el Studio local; `db:reset` lo borra), `npx supabase functions serve admin-users --env-file supabase/functions/.env.local`, bandeja de correos local.
   2. **Pruebas:** `npm run db:test`, `npm run fn:test`.
   3. **Proyecto hospedado:** `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy admin-users`, `npx supabase secrets set APP_URL=<url de producción>`.
@@ -269,7 +270,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   5. **SMTP propio (obligatorio en producción):** dónde se configura (Authentication → Emails → SMTP Settings), datos necesarios (host, puerto, usuario, contraseña, remitente) y aviso del límite del correo incluido.
   6. **Super administrador (quien creó el sistema):** en Authentication → Users → "Add user", crear el usuario con correo y contraseña, ya confirmado; luego, en el SQL editor: `insert into public.profiles (id, full_name, role_id, password_set) values ('<uuid>', '<nombre>', 1, true);`.
   7. **Problema poco frecuente:** si una invitación falló a la mitad y la persona ya abrió el enlace, al reinvitarla dirá que el correo ya existe, pero no aparecerá en la lista de usuarios. Se resuelve borrando ese usuario **sin perfil** en Authentication → Users e invitándolo otra vez.
-- [ ] **Step 2:** Verificar: seguir la sección 1 desde cero (`npx supabase stop --no-backup && npm run db:start && npm run db:reset`; borra la base local), crear el super admin y pedir una sesión con `curl` a `POST /auth/v1/token?grant_type=password` (header `apikey` con la publishable key local). Expected: 200 con `access_token`.
-- [ ] **Step 3:** Commit `docs: add local setup and Supabase deployment guide`.
+- [x] **Step 2:** Verificar: seguir la sección 1 desde cero (`npx supabase stop --no-backup && npm run db:start && npm run db:reset`; borra la base local), crear el super admin y pedir una sesión con `curl` a `POST /auth/v1/token?grant_type=password` (header `apikey` con la publishable key local). Expected: 200 con `access_token`.
+- [x] **Step 3:** Commit `docs: add local setup and Supabase deployment guide`.
 
 > El despliegue al proyecto hospedado (secciones 3 a 6) lo ejecuta el usuario con sus credenciales; el implementador no hace `link`/`push`/`deploy` sin confirmación explícita.
