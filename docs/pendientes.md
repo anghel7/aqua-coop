@@ -1,6 +1,6 @@
 # Pendientes de AquaCoop
 
-Última actualización: 24 de diciembre de 2026. Al terminar uno, marcar su casilla.
+Última actualización: 25 de diciembre de 2026. Al terminar uno, marcar su casilla.
 
 ## Se puede hacer ya
 
@@ -28,3 +28,10 @@
 
 - [ ] **Colocar el menú completo de temas** (`<app-theme-picker variant="menu" />`) en las pantallas con sesión iniciada. El login se queda con el sol y la luna.
 - [ ] **Crear la pantalla "Mi cuenta"** para cambiar la contraseña sin salir del sistema. Hasta entonces se usa "¿Olvidaste tu contraseña?". Va después del plan de autenticación.
+
+## A revisión, cuando el proyecto avance
+
+- [ ] **Decidir si se vuelven a encender los registros (`analytics`) de Supabase local.** Sirven para buscar errores de todos los servicios en un solo lugar, dentro de Studio. Están apagados en `supabase/config.jsonc` porque en Windows su contenedor `vector` no logra conectarse a Docker y se reinicia sin parar.
+  - **Cuándo revisarlo:** cuando haya varias funciones o módulos y cueste encontrar un error con `docker logs`.
+  - **Para encenderlos:** poner `enabled: true` en `analytics`, abrir el puerto 2375 en Docker Desktop y reiniciar Supabase. Ese puerto permite controlar Docker sin contraseña, así que conviene cerrarlo al terminar.
+  - **Solo afecta a la computadora de desarrollo.** El proyecto de Supabase en internet tiene sus propios registros.
