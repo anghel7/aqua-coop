@@ -64,3 +64,36 @@ $$;
 
 revoke execute on function public.my_permissions() from public, anon, service_role;
 grant execute on function public.my_permissions() to authenticated;
+
+-- Staff list for the users screen. Super admins only: anyone else gets error 42501.
+create or replace function public.list_users()
+returns table (
+  id                 uuid,
+  full_name          text,
+  email              text,
+  role_code          text,
+  active             boolean,
+  invitation_pending boolean,
+  last_sign_in       timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_super_admin() then
+    raise exception 'permission denied' using errcode = '42501';
+  end if;
+
+  return query
+  select p.id, p.full_name, u.email::text, r.code, p.active, not p.password_set, u.last_sign_in_at
+  from public.profiles p
+  join public.roles r on r.id = p.role_id
+  join auth.users u on u.id = p.id
+  order by p.full_name, p.id;
+end;
+$$;
+
+revoke execute on function public.list_users() from public, anon, service_role;
+grant execute on function public.list_users() to authenticated;

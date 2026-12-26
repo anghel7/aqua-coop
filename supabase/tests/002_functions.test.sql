@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(31);
 
 -- Fixtures
 select set_config('tests.admin', tests.create_user('admin@functions.test', 'super_admin')::text, true);
@@ -10,6 +10,10 @@ select set_config('tests.inactive_cashier', tests.create_user('inactive-cashier@
 select set_config('tests.reader', tests.create_user('reader@functions.test', 'meter_reader')::text, true);
 update public.profiles set active = false
 where id in (current_setting('tests.inactive_admin')::uuid, current_setting('tests.inactive_cashier')::uuid);
+
+-- Only the cashier has created a password and signed in.
+update public.profiles set password_set = true where id = current_setting('tests.cashier')::uuid;
+update auth.users set last_sign_in_at = '2026-01-02 03:04:05+00' where id = current_setting('tests.cashier')::uuid;
 
 -- Start without role permissions, so the results do not depend on other local data.
 delete from public.role_permissions;
@@ -102,6 +106,37 @@ select is(public.my_permissions(), array[]::text[], 'an inactive super admin get
 
 select tests.as_anon();
 select throws_ok('select public.my_permissions()', '42501', null, 'anon cannot call my_permissions');
+
+-- list_users()
+select tests.as_user(current_setting('tests.admin')::uuid);
+select results_eq(
+  $$ select email, role_code, active, invitation_pending from public.list_users()
+     where email like '%@functions.test' order by email collate "C" $$,
+  $$ values ('adjusted@functions.test', 'cashier', true, true),
+            ('admin@functions.test', 'super_admin', true, true),
+            ('cashier@functions.test', 'cashier', true, false),
+            ('inactive-admin@functions.test', 'super_admin', false, true),
+            ('inactive-cashier@functions.test', 'cashier', false, true),
+            ('reader@functions.test', 'meter_reader', true, true) $$,
+  'a super admin sees everyone with role and status'
+);
+select results_eq(
+  $$ select id, full_name, last_sign_in from public.list_users() where email = 'cashier@functions.test' $$,
+  $$ values (current_setting('tests.cashier')::uuid, 'cashier', '2026-01-02 03:04:05+00'::timestamptz) $$,
+  'it returns the id, the name and the last sign-in'
+);
+
+select tests.as_user(current_setting('tests.cashier')::uuid);
+select throws_ok('select * from public.list_users()', '42501', null, 'a cashier cannot list users');
+
+select tests.as_user(current_setting('tests.inactive_admin')::uuid);
+select throws_ok('select * from public.list_users()', '42501', null, 'an inactive super admin cannot list users');
+
+select tests.as_user(gen_random_uuid());
+select throws_ok('select * from public.list_users()', '42501', null, 'a user without a profile cannot list users');
+
+select tests.as_anon();
+select throws_ok('select * from public.list_users()', '42501', null, 'anon cannot list users');
 
 select tests.as_admin();
 select * from finish();
