@@ -35,3 +35,7 @@
   - **Cuándo revisarlo:** cuando haya varias funciones o módulos y cueste encontrar un error con `docker logs`.
   - **Para encenderlos:** poner `enabled: true` en `analytics`, abrir el puerto 2375 en Docker Desktop y reiniciar Supabase. Ese puerto permite controlar Docker sin contraseña, así que conviene cerrarlo al terminar.
   - **Solo afecta a la computadora de desarrollo.** El proyecto de Supabase en internet tiene sus propios registros.
+- [ ] **Revisar los datos que se guardan de cada persona del personal.** La tabla `profiles` solo tiene el nombre completo. Ver si hacen falta carnet, teléfono, o nombre y apellido por separado. Se pueden agregar después sin rehacer las tablas.
+- [ ] **Confirmar los nombres de los roles** que verá el usuario: "Super administrador", "Administrador (Cajero)" y "Lector de medidores".
+- [ ] **Decidir si se registra quién dio o quitó un permiso, y cuándo.** Hoy no se guarda. Haría falta una tabla de auditoría, que el diseño de autenticación deja para el futuro.
+- [ ] **Decidir cómo escalar la gestión de usuarios.** Por ahora solo el super administrador, que es quien creó el sistema, invita, desactiva y ajusta permisos. Si la OTB necesita hacerlo por su cuenta, evaluar un rol de administrador de la OTB con permisos limitados.

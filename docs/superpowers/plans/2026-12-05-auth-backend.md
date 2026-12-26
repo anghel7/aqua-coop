@@ -19,6 +19,7 @@
 - Usar las claves nuevas de Supabase (publishable y secret). No usar `SUPABASE_ANON_KEY` ni `SUPABASE_SERVICE_ROLE_KEY`: Supabase las retira a principios de 2027.
 - RLS activado en todas las tablas de `public`, con `grant` explícitos. Funciones `SECURITY DEFINER` con `set search_path = ''`, nombres calificados y `revoke execute ... from public, anon`.
 - Roles: 1 `super_admin` (`Super administrador`), 2 `cashier` (`Administrador (Cajero)`), 3 `meter_reader` (`Lector de medidores`).
+- **`super_admin` es solo para quien creó el sistema.** Se asigna a mano con SQL en el panel de Supabase; ni la aplicación ni la Edge Function pueden darlo. El personal de la OTB usa los otros roles.
 - Formato de permisos: `module.action`. Catálogo inicial: `users.manage` (`assignable = false`). `cashier` y `meter_reader` empiezan sin permisos; cada módulo futuro agrega los suyos por migración.
 - Los errores lanzados por triggers usan un código estable en inglés como mensaje (tabla del contrato); el frontend los traduce.
 - Contraseña mínima: 8 caracteres.
@@ -47,10 +48,11 @@ Si cambia un nombre, parámetro o respuesta, actualizar también el plan de fron
 | `cannot_change_own_role_or_status` | Nadie cambia su propio rol o estado |
 | `last_super_admin_required` | Debe quedar un super administrador activo |
 | `super_admin_has_no_adjustments` | Un super administrador no admite ajustes |
+| `super_admin_not_assignable` | El rol de super administrador no se da desde la aplicación |
 
 ## Review Focus
 
-1. **Escalada de privilegios** → un cajero no puede cambiar su rol, sus permisos ni los de otros. (Task 3)
+1. **Escalada de privilegios** → un cajero no puede cambiar su rol, sus permisos ni los de otros; y nadie puede dar el rol `super_admin` desde la aplicación. (Task 3 y 4)
 2. **Permiso revocado o usuario desactivado** → `has_permission()` devuelve `false` de inmediato. (Task 2)
 3. **Invitado que no creó su contraseña** → sigue como invitación pendiente aunque haya abierto el enlace, y se le puede enviar otro. (Task 2 y 4)
 4. **Invitar un correo ya registrado, aunque siga pendiente** → 409 con `Ya existe un usuario con ese correo`, sin enviar otro correo ni tocar al usuario existente. (Task 2 y 4)
@@ -100,24 +102,27 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - `role_permissions(role_id, permission_id)`, PK compuesta
   - `profiles(id uuid → auth.users on delete cascade, full_name text not null check (btrim(full_name) <> ''), role_id smallint, active boolean default true, password_set boolean default false, created_at timestamptz, updated_at timestamptz)`
   - `user_permissions(user_id uuid, permission_id smallint, type text check (type in ('grant','revoke')))`, PK `(user_id, permission_id)`
+  - Todas las columnas son `not null`. Un rol o permiso en uso no se puede borrar (`23503`); borrar un usuario de Auth borra su perfil y sus ajustes.
 - Produces (datos en la migración): los tres roles y el permiso 1 `users.manage` (`module = 'users'`, `module_label = 'Usuarios'`, `description = 'Gestionar usuarios'`, `assignable = false`).
 - Produces (helpers, esquema `tests`): `tests.create_user(p_email text, p_role text) returns uuid` (inserta en `auth.users` y `profiles`), `tests.as_user(p_id uuid)` (rol `authenticated` y `request.jwt.claims` con `sub`), `tests.as_anon()`, `tests.as_admin()` (vuelve a `postgres`, sin claims). Los helpers deben poder ejecutarse también después de cambiar de rol.
 
-- [ ] **Step 1:** `npm i -D supabase`, `npx supabase init`. En `config.jsonc` (la CLI 3 usa este formato en vez de `config.toml`): en `auth`, `minimum_password_length: 8`, `enable_signup: false`, `site_url: "http://localhost:4200"`, `additional_redirect_urls: ["http://localhost:4200/nueva-contrasena"]`; en `db.seed`, `enabled: false`. En `auth.email`: `otp_expiry: 86400`, y no desactivar `enabled`, porque deshabilita el ingreso por correo. En `analytics`, `enabled: false`: en Windows su recolector de registros necesita abrir el puerto 2375 de Docker sin contraseña; los registros se ven con `docker logs`. Scripts: `"db:start": "supabase start"`, `"db:reset": "supabase db reset"`, `"db:test": "supabase test db"`. Ejecutar `npm run db:start` → Expected: muestra API URL, publishable key y URL de la bandeja de correo local.
-- [ ] **Step 2:** `000_setup.test.sql`: crea la extensión `pgtap` y el esquema `tests` con sus helpers **fuera** de la transacción, y termina con una prueba mínima (`begin; select plan(1); select ok(true, 'helpers installed'); select * from finish(); rollback;`). Es el único archivo que persiste cambios, y solo en la base local; se ejecuta primero por orden alfabético.
-- [ ] **Step 3: Test que falla** — `001_schema.test.sql` (`begin; select plan(n); ... select * from finish(); rollback;`, igual que los siguientes):
+- [x] **Step 1:** `npm i -D supabase`, `npx supabase init`. En `config.jsonc` (la CLI 3 usa este formato en vez de `config.toml`): en `auth`, `minimum_password_length: 8`, `enable_signup: false`, `site_url: "http://localhost:4200"`, `additional_redirect_urls: ["http://localhost:4200/nueva-contrasena"]`; en `db.seed`, `enabled: false`. En `auth.email`: `otp_expiry: 86400`, y no desactivar `enabled`, porque deshabilita el ingreso por correo. En `analytics`, `enabled: false`: en Windows su recolector de registros necesita abrir el puerto 2375 de Docker sin contraseña; los registros se ven con `docker logs`. Scripts: `"db:start": "supabase start"`, `"db:reset": "supabase db reset"`, `"db:test": "supabase test db"`. Ejecutar `npm run db:start` → Expected: muestra API URL, publishable key y URL de la bandeja de correo local.
+- [x] **Step 2:** `000_setup.test.sql`: crea la extensión `pgtap` y el esquema `tests` con sus helpers **fuera** de la transacción, y termina con una prueba mínima (`begin; select plan(1); select ok(true, 'helpers installed'); select * from finish(); rollback;`). Es el único archivo que persiste cambios, y solo en la base local; se ejecuta primero por orden alfabético.
+- [x] **Step 3: Test que falla** — `001_schema.test.sql` (`begin; select plan(n); ... select * from finish(); rollback;`, igual que los siguientes):
   - `has_table` para las 5 tablas; `col_is_pk('public','user_permissions', array['user_id','permission_id'])`.
   - Códigos de `roles` ordenados por id = `super_admin`, `cashier`, `meter_reader`; existe `users.manage` con `assignable = false`.
   - Insertar `user_permissions` con `type = 'other'` → `23514`.
   - Cambiar `profiles.full_name` a `'   '` → `23514`.
   - Insertar `user_permissions` con `users.manage` → `permission_not_assignable`.
   - Las 5 tablas tienen `relrowsecurity = true`.
-- [ ] **Step 4:** `npm run db:test` → Expected: FAIL (tablas inexistentes).
-- [ ] **Step 5:** Escribir la migración: tablas, trigger `check_permission_assignable` (before insert/update en `user_permissions`), trigger que mantiene `updated_at`, RLS en todas, datos iniciales y permisos de tabla:
+  - Las 5 tablas no tienen columnas que acepten `null`; borrar un rol o un permiso en uso → `23503`; borrar el usuario de Auth borra su perfil y sus ajustes.
+  - Editar un perfil actualiza `updated_at`; `anon` no puede leer ninguna tabla; `authenticated` puede editar `full_name` y `role_id`, pero no `active` ni `password_set`.
+- [x] **Step 4:** `npm run db:test` → Expected: FAIL (tablas inexistentes).
+- [x] **Step 5:** Escribir la migración: tablas, trigger `check_permission_assignable` (before insert/update en `user_permissions`), trigger que mantiene `updated_at`, RLS en todas, datos iniciales y permisos de tabla:
   - revocar todo a `anon` y `authenticated` en las 5 tablas; dar todo a `service_role`;
   - a `authenticated`: `select` en las 5; `update (full_name, role_id)` en `profiles`; `insert, update, delete` en `user_permissions`. Así `active` y `password_set` no se pueden escribir desde el cliente.
-- [ ] **Step 6:** `npm run db:reset && npm run db:test` → Expected: PASS.
-- [ ] **Step 7:** Commit `feat(db): add roles, permissions and profiles schema`.
+- [x] **Step 6:** `npm run db:reset && npm run db:test` → Expected: PASS.
+- [x] **Step 7:** Commit `feat(db): add roles, permissions and profiles schema`.
 
 ---
 
@@ -165,7 +170,8 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - `protect_own_fields` (before update en `profiles`): si `auth.uid() = old.id` y cambian `role_id` o `active` → `cannot_change_own_role_or_status`.
   - `protect_last_super_admin` (before update/delete en `profiles`): si la operación deja 0 super admins activos → `last_super_admin_required`. Debe bloquear las filas de super admins activos para que dos cambios simultáneos no la evadan.
   - `reject_super_admin_adjustments` (before insert/update en `user_permissions`): `super_admin_has_no_adjustments` si el usuario es super admin.
-  - `clear_adjustments_on_promotion` (after update en `profiles`): al pasar a `super_admin`, borra sus `user_permissions`.
+  - `reject_super_admin_promotion` (before insert/update en `profiles`): si hay un usuario autenticado (`auth.uid()` no es null) y la fila pasa a tener el rol `super_admin` → `super_admin_not_assignable`. Editar el nombre de quien ya lo tiene sigue permitido.
+  - `clear_adjustments_on_promotion` (after update en `profiles`): al pasar a `super_admin` (solo posible con SQL), borra sus `user_permissions`.
 
 - [ ] **Step 1: Test que falla** — `003_rls.test.sql`, con super admins `sa` y `sa2` y cajeros `c1` y `c2`. Los conteos se filtran por esos cuatro ids, para no depender de otros usuarios locales:
   - como `c1`: ve solo su perfil; `update` del nombre de `c2` afecta 0 filas; `update` de su propio `role_id` **no lanza error, afecta 0 filas y su rol sigue siendo `cashier`**; `update` de `active` o `password_set` → `42501` (sin grant de columna); `insert into user_permissions` → `42501`; ve solo sus ajustes; ve los 3 roles; `insert into roles` → `42501`.
@@ -173,7 +179,8 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - como `sa`: ve los 4 perfiles; cambia el rol de `c2`; inserta `revoke` para `c1`; un ajuste para `sa2` → `super_admin_has_no_adjustments`.
   - como `sa`, con `sa2` activo: cambiar su propio rol → `cannot_change_own_role_or_status`.
   - con `tests.as_admin()` (sin usuario autenticado, igual que la Edge Function): dejar a `sa` como único super admin activo y desactivarlo → `last_super_admin_required`. No se prueba como `sa`, porque `protect_own_fields` se ejecuta antes.
-  - como `sa`: promover a `c1` elimina sus `user_permissions`.
+  - como `sa`: promover a `c1` a `super_admin` → `super_admin_not_assignable`; cambiar el nombre de `sa2` funciona.
+  - con `tests.as_admin()`: promover a `c1` funciona y elimina sus `user_permissions`.
 - [ ] **Step 2:** `npm run db:test` → Expected: FAIL.
 - [ ] **Step 3:** Implementar políticas (`to authenticated`) y triggers: `profiles` select `id = (select auth.uid()) or (select public.is_super_admin())` y update `(select public.is_super_admin())` (`using` y `with check`), sin insert/delete para clientes; `user_permissions` select `user_id = (select auth.uid()) or (select public.is_super_admin())` e insert/update/delete `(select public.is_super_admin())`; catálogos select `using (true)`, sin escritura. El `(select ...)` hace que Postgres evalúe la función una vez por consulta y no por fila.
 - [ ] **Step 4:** `npm run db:reset && npm run db:test` → Expected: PASS (los 4 archivos).
@@ -190,9 +197,9 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 **Interfaces:**
 - Produces (contrato HTTP, `POST /functions/v1/admin-users`, header `Authorization: Bearer <jwt del usuario>`):
   ```ts
-  type RoleCode = 'super_admin' | 'cashier' | 'meter_reader';
+  type StaffRoleCode = 'cashier' | 'meter_reader'; // super_admin no se puede invitar
   type AdminUsersRequest =
-    | { action: 'invite'; email: string; fullName: string; roleCode: RoleCode }
+    | { action: 'invite'; email: string; fullName: string; roleCode: StaffRoleCode }
     | { action: 'resend_invitation' | 'deactivate' | 'reactivate' | 'send_password_reset'; userId: string };
   type AdminUsersResponse = { ok: true; userId?: string } | { ok: false; error: ErrorCode; message: string };
   type ErrorCode = 'unauthenticated' | 'forbidden' | 'invalid_data' | 'email_exists' | 'not_found' | 'last_super_admin' | 'own_account' | 'user_inactive' | 'internal_error';
@@ -205,7 +212,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
     admin: {                                                                       // cliente con la clave secreta
       staffEmailExists(email: string): Promise<boolean>; // rpc staff_email_exists; lanza si falla la consulta
       invite(email: string, redirectTo: string): Promise<{ id: string } | { error: 'email_exists' | 'internal_error' }>;
-      createProfile(id: string, fullName: string, roleCode: RoleCode): Promise<'ok' | 'already_exists' | 'internal_error'>; // already_exists = 23505
+      createProfile(id: string, fullName: string, roleCode: StaffRoleCode): Promise<'ok' | 'already_exists' | 'internal_error'>; // already_exists = 23505
       getUser(id: string): Promise<{ email: string; active: boolean; passwordSet: boolean } | null>;
       setProfileActive(id: string, active: boolean): Promise<'ok' | 'last_super_admin' | 'internal_error'>;
       setBanned(id: string, banned: boolean): Promise<boolean>; // ban_duration '876000h' / 'none'
@@ -225,7 +232,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 - [ ] **Step 1: Tests que fallan** — `handler.test.ts` con dependencias falsas (objetos con contadores):
   - sin `Authorization`, o `getCaller` → null → 401 `unauthenticated`.
   - llamador que no es super admin → 403 `forbidden` y ninguna llamada a `admin.*`.
-  - `invite` con correo `not-an-email`, `fullName` vacío o `roleCode: 'other'` → 400 `invalid_data`.
+  - `invite` con correo `not-an-email`, `fullName` vacío o `roleCode` igual a `'other'` o `'super_admin'` → 400 `invalid_data`.
   - `invite` válido (también con `meter_reader`) → 200 `{ ok: true, userId }`, `redirectTo = 'https://app.test/nueva-contrasena'` y `createProfile` con los datos.
   - `invite` con `'  Ana@Test.COM '` → `staffEmailExists` y `admin.invite` reciben `ana@test.com`.
   - `staffEmailExists` → true → 409, `Ya existe un usuario con ese correo`, y ni `admin.invite` ni `createProfile` se llaman. *(Review Focus 4)*
@@ -260,7 +267,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   3. **Proyecto hospedado:** `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy admin-users`, `npx supabase secrets set APP_URL=<url de producción>`.
   4. **Auth en el panel:** desactivar registro público, `Site URL` y `Redirect URLs` (`<url>/nueva-contrasena`), largo mínimo de contraseña 8, vencimiento de enlaces en 86400 segundos (Email OTP Expiration), plantillas (copiar desde `supabase/templates/`).
   5. **SMTP propio (obligatorio en producción):** dónde se configura (Authentication → Emails → SMTP Settings), datos necesarios (host, puerto, usuario, contraseña, remitente) y aviso del límite del correo incluido.
-  6. **Primer super administrador:** en Authentication → Users → "Add user", crear el usuario con correo y contraseña, ya confirmado; luego, en el SQL editor: `insert into public.profiles (id, full_name, role_id, password_set) values ('<uuid>', '<nombre>', 1, true);`.
+  6. **Super administrador (quien creó el sistema):** en Authentication → Users → "Add user", crear el usuario con correo y contraseña, ya confirmado; luego, en el SQL editor: `insert into public.profiles (id, full_name, role_id, password_set) values ('<uuid>', '<nombre>', 1, true);`.
   7. **Problema poco frecuente:** si una invitación falló a la mitad y la persona ya abrió el enlace, al reinvitarla dirá que el correo ya existe, pero no aparecerá en la lista de usuarios. Se resuelve borrando ese usuario **sin perfil** en Authentication → Users e invitándolo otra vez.
 - [ ] **Step 2:** Verificar: seguir la sección 1 desde cero (`npx supabase stop --no-backup && npm run db:start && npm run db:reset`; borra la base local), crear el super admin y pedir una sesión con `curl` a `POST /auth/v1/token?grant_type=password` (header `apikey` con la publishable key local). Expected: 200 con `access_token`.
 - [ ] **Step 3:** Commit `docs: add local setup and Supabase deployment guide`.

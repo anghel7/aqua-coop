@@ -123,6 +123,7 @@ src/
   export function provideSupabase(): Provider; // createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   // auth.models.ts — cambios sobre lo existente
   export type RoleCode = 'super_admin' | 'cashier' | 'meter_reader';   // antes: 'cajero'
+  export type StaffRoleCode = Exclude<RoleCode, 'super_admin'>;        // los que se pueden asignar
   export const ROLE_LABELS: Readonly<Record<RoleCode, string>>;        // nombres en español
   export interface UserProfile { id: string; fullName: string; role: RoleCode; active: boolean; passwordSet: boolean; }
   ```
@@ -207,7 +208,7 @@ src/
   - `weak_password` → `La contraseña debe tener al menos 8 caracteres.`
   - `same_password` → `La nueva contraseña debe ser distinta de la anterior.`
   - código desconocido → `Ocurrió un error inesperado. Inténtalo de nuevo.`
-  - Datos: `42501` → `No tienes permiso para realizar esta acción.`; y por mensaje del trigger: `cannot_change_own_role_or_status` → `No puedes cambiar tu propio rol o estado.`; `last_super_admin_required` → `Debe quedar al menos un super administrador activo.`; `super_admin_has_no_adjustments` → `Un super administrador no admite ajustes de permisos.`; `permission_not_assignable` → `Este permiso no se puede ajustar por usuario.`
+  - Datos: `42501` → `No tienes permiso para realizar esta acción.`; y por mensaje del trigger: `cannot_change_own_role_or_status` → `No puedes cambiar tu propio rol o estado.`; `last_super_admin_required` → `Debe quedar al menos un super administrador activo.`; `super_admin_has_no_adjustments` → `Un super administrador no admite ajustes de permisos.`; `super_admin_not_assignable` → `El rol de super administrador no se puede asignar.`; `permission_not_assignable` → `Este permiso no se puede ajustar por usuario.`
 
   `auth.service.spec.ts` con `SUPABASE_CLIENT` y `PermissionsService` falsos:
   - sin sesión → `authenticated()` false y `load` no llamado; con sesión y perfil activo → true, `profile().role === 'cashier'`.
@@ -428,7 +429,7 @@ src/
   list(): Promise<OperationResult<UserListItem[]>>;
   get(id: string): Promise<OperationResult<UserListItem | null>>;   // rpc('list_users') filtrado por id; null si no existe
   invite(user: NewUser): Promise<OperationResult<string>>;
-  update(id: string, changes: { fullName: string; role: RoleCode }): Promise<OperationResult>;
+  update(id: string, changes: { fullName: string; role?: StaffRoleCode }): Promise<OperationResult>;
   deactivate(id: string): Promise<OperationResult>;  reactivate(id: string): Promise<OperationResult>;
   resendInvitation(id: string): Promise<OperationResult>;  sendPasswordReset(id: string): Promise<OperationResult>;
   ```
@@ -442,16 +443,16 @@ src/
   - **Estado:** un solo `badge` por persona, con esta prioridad: `Inactivo`, `Invitación pendiente`, `Activo`. Un invitado desactivado se muestra como `Inactivo` y no se le puede reenviar la invitación hasta reactivarlo.
   - **`UserActions`:** componente propio, usado en la tabla y en las filas, con `aria-label="Acciones de {nombre}"`. Contiene el menú y las confirmaciones, y avisa a la lista cuando debe recargarse.
   - **Lista en celular:** `<ul>` con una fila por persona: `<app-user-avatar>`, nombre, rol y correo debajo, estado como `badge` y `UserActions`. No usa la flecha de los mockups, porque cada persona tiene varias acciones y no una ficha.
-  - **Formulario:** `PageHeader` con enlace para volver a "Usuarios"; tarjeta con las secciones "Identidad" (nombre, correo) y "Acceso" (rol). Crear = nombre (required), correo (required, email) y rol (`<select class="select">` nativo con los tres roles); editar = nombre y rol, con el correo de solo lectura y el rol deshabilitado en la propia cuenta. Al invitar: `Invitación enviada a {correo}`.
-  - **Dar el rol de super administrador:** al invitar con ese rol o cambiar a alguien a él, `ConfirmDialog` pregunta `¿Dar control total?`, con el texto `{nombre} podrá hacer todo en el sistema, incluida la gestión de usuarios.`; al editar agrega `Se borrarán sus ajustes de permisos.` No se pregunta si ya tenía ese rol.
+  - **Formulario:** `PageHeader` con enlace para volver a "Usuarios"; tarjeta con las secciones "Identidad" (nombre, correo) y "Acceso" (rol). Crear = nombre (required), correo (required, email) y rol (`<select class="select">` nativo con `cashier` y `meter_reader`); editar = nombre y rol, con el correo de solo lectura. Si la persona es super administrador, el rol se muestra como texto y `update` no lo envía. Al invitar: `Invitación enviada a {correo}`.
+  - **Super administrador:** es solo quien creó el sistema; la aplicación no ofrece ese rol y la base de datos lo rechaza. `NewUser.role` es `StaffRoleCode`.
 - [ ] **Step 1: Tests que fallan:**
   - `invite` con un error cuyo `context.json()` devuelve `{ error: 'email_exists', message: 'Ya existe un usuario con ese correo' }` → `{ ok: false, message: 'Ya existe un usuario con ese correo' }`. *(Review Focus 4)*
   - `update` que devuelve 0 filas → `No tienes permiso para realizar esta acción.`; con error `42501` → el mismo mensaje. *(Review Focus 3)*
   - Estado: un pendiente inactivo muestra `Inactivo` y no ofrece `Reenviar invitación` ni `Enviar restablecimiento`.
-  - Super administrador: cancelar la confirmación no llama `invite` ni `update`; confirmar llama una vez; editar el nombre de quien ya lo es no pregunta.
+  - Super administrador: al editarlo, el rol aparece como texto, no hay `select` y `update` se llama solo con `fullName`.
   - Lista: un pendiente muestra `Invitación pendiente` y `Reenviar invitación`; un super admin no muestra `Permisos`; la propia cuenta no muestra `Desactivar`; cancelar no desactiva y confirmar llama `deactivate(id)` una vez.
   - `update` con rol `cashier` envía el `role_id` que devuelve la tabla `roles`; `get` de un id inexistente → `{ ok: true, value: null }`.
-  - Formulario: abrir directamente `/ajustes/usuarios/<id>/editar` carga los datos; un id inexistente muestra `Usuario no encontrado`; editar la propia cuenta llama `refresh()`; correo inválido no llama `invite`; el select ofrece los tres roles; una invitación exitosa navega a `/ajustes/usuarios` y muestra `Invitación enviada a a@b.com`.
+  - Formulario: abrir directamente `/ajustes/usuarios/<id>/editar` carga los datos; un id inexistente muestra `Usuario no encontrado`; editar la propia cuenta llama `refresh()`; correo inválido no llama `invite`; el select ofrece solo `Administrador (Cajero)` y `Lector de medidores`; una invitación exitosa navega a `/ajustes/usuarios` y muestra `Invitación enviada a a@b.com`.
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar.
 - [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con `supabase functions serve` activo: invitar a un cajero; abrir la invitación e intentar ir a `/inicio` sin crear contraseña (debe volver a `/nueva-contrasena`); crearla y entrar; confirmar que no ve "Usuarios" ni puede abrir `/ajustes/usuarios`; desactivarlo como super admin y confirmar que, al volver a su pestaña, sale al login con `Tu cuenta fue desactivada`.

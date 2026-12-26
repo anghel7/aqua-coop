@@ -16,7 +16,8 @@ base de datos, no solo oculto en la interfaz.
 
 - Inicio de sesión con correo y contraseña sobre Supabase Auth.
 - Tres roles iniciales:
-  - **Super administrador**: puede hacer todo.
+  - **Super administrador**: puede hacer todo. Es solo quien creó el sistema; crea los perfiles del
+    personal de la OTB, que usa los otros dos roles.
   - **Administrador (Cajero)**: permisos limitados; principalmente llena formularios.
   - **Lector de medidores**: sin permisos hasta que exista el módulo de lecturas; por ahora solo ve
     el inicio.
@@ -148,6 +149,7 @@ Una edición o borrado que RLS no permite **no da error: afecta 0 filas**. El cl
 
 - Trigger que impide desactivar o cambiar el rol del **último super administrador activo**.
 - Nadie puede cambiar su propio rol ni estado; la Edge Function aplica la misma regla.
+- El rol de super administrador no se puede dar desde la aplicación ni desde la Edge Function.
 - Los usuarios no se borran; se desactivan (preserva el historial de quién registró qué cobro).
 
 ### Catálogo inicial de permisos
@@ -187,7 +189,9 @@ hace falta, se desactiva la cuenta y se crea otra.
 Editar nombre, rol y ajustes de permisos **no** necesita Edge Function: usa el cliente normal y lo
 protege RLS.
 
-### Primer super administrador
+### Super administrador
+
+**Decisión (del usuario):** por ahora la OTB depende de él para invitar, desactivar y ajustar permisos.
 
 Se crea a mano: usuario en el panel de Supabase + `insert` en `profiles` con rol `super_admin`,
 documentado en el README como paso de instalación.
