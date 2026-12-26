@@ -168,12 +168,12 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 - Consumes: `is_super_admin()` (Task 2).
 - Produces: políticas según spec §7 y triggers:
   - `protect_own_fields` (before update en `profiles`): si `auth.uid() = old.id` y cambian `role_id` o `active` → `cannot_change_own_role_or_status`.
-  - `protect_last_super_admin` (before update/delete en `profiles`): si la operación deja 0 super admins activos → `last_super_admin_required`. Debe bloquear las filas de super admins activos para que dos cambios simultáneos no la evadan.
+  - `protect_last_super_admin` (after update/delete en `profiles`): si la operación deja 0 super admins activos → `last_super_admin_required`. Se ejecuta después del cambio para cubrir ediciones de varias filas, y usa un bloqueo (`pg_advisory_xact_lock`) para que dos cambios simultáneos no la evadan.
   - `reject_super_admin_adjustments` (before insert/update en `user_permissions`): `super_admin_has_no_adjustments` si el usuario es super admin.
   - `reject_super_admin_promotion` (before insert/update en `profiles`): si hay un usuario autenticado (`auth.uid()` no es null) y la fila pasa a tener el rol `super_admin` → `super_admin_not_assignable`. Editar el nombre de quien ya lo tiene sigue permitido.
   - `clear_adjustments_on_promotion` (after update en `profiles`): al pasar a `super_admin` (solo posible con SQL), borra sus `user_permissions`.
 
-- [ ] **Step 1: Test que falla** — `003_rls.test.sql`, con super admins `sa` y `sa2` y cajeros `c1` y `c2`. Los conteos se filtran por esos cuatro ids, para no depender de otros usuarios locales:
+- [x] **Step 1: Test que falla** — `003_rls.test.sql`, con super admins `sa` y `sa2` y cajeros `c1` y `c2`. Los conteos se filtran por esos cuatro ids, para no depender de otros usuarios locales:
   - como `c1`: ve solo su perfil; `update` del nombre de `c2` afecta 0 filas; `update` de su propio `role_id` **no lanza error, afecta 0 filas y su rol sigue siendo `cashier`**; `update` de `active` o `password_set` → `42501` (sin grant de columna); `insert into user_permissions` → `42501`; ve solo sus ajustes; ve los 3 roles; `insert into roles` → `42501`.
   - como anónimo: `select` de `profiles` → `42501`.
   - como `sa`: ve los 4 perfiles; cambia el rol de `c2`; inserta `revoke` para `c1`; un ajuste para `sa2` → `super_admin_has_no_adjustments`.
@@ -181,10 +181,10 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - con `tests.as_admin()` (sin usuario autenticado, igual que la Edge Function): dejar a `sa` como único super admin activo y desactivarlo → `last_super_admin_required`. No se prueba como `sa`, porque `protect_own_fields` se ejecuta antes.
   - como `sa`: promover a `c1` a `super_admin` → `super_admin_not_assignable`; cambiar el nombre de `sa2` funciona.
   - con `tests.as_admin()`: promover a `c1` funciona y elimina sus `user_permissions`.
-- [ ] **Step 2:** `npm run db:test` → Expected: FAIL.
-- [ ] **Step 3:** Implementar políticas (`to authenticated`) y triggers: `profiles` select `id = (select auth.uid()) or (select public.is_super_admin())` y update `(select public.is_super_admin())` (`using` y `with check`), sin insert/delete para clientes; `user_permissions` select `user_id = (select auth.uid()) or (select public.is_super_admin())` e insert/update/delete `(select public.is_super_admin())`; catálogos select `using (true)`, sin escritura. El `(select ...)` hace que Postgres evalúe la función una vez por consulta y no por fila.
-- [ ] **Step 4:** `npm run db:reset && npm run db:test` → Expected: PASS (los 4 archivos).
-- [ ] **Step 5:** Commit `feat(db): add RLS policies and super admin safeguards`.
+- [x] **Step 2:** `npm run db:test` → Expected: FAIL.
+- [x] **Step 3:** Implementar políticas (`to authenticated`) y triggers: `profiles` select `id = (select auth.uid()) or (select public.is_super_admin())` y update `(select public.is_super_admin())` (`using` y `with check`), sin insert/delete para clientes; `user_permissions` select `user_id = (select auth.uid()) or (select public.is_super_admin())` e insert/update/delete `(select public.is_super_admin())`; catálogos select `using (true)`, sin escritura. El `(select ...)` hace que Postgres evalúe la función una vez por consulta y no por fila.
+- [x] **Step 4:** `npm run db:reset && npm run db:test` → Expected: PASS (los 4 archivos).
+- [x] **Step 5:** Commit `feat(db): add RLS policies and super admin safeguards`.
 
 ---
 

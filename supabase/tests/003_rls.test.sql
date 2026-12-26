@@ -1,5 +1,5 @@
 begin;
-select plan(29);
+select plan(42);
 
 -- Fixtures: two super admins (one inactive) and two cashiers with one adjustment each
 select set_config('tests.sa', tests.create_user('sa@rls.test', 'super_admin')::text, true);
@@ -141,6 +141,67 @@ select throws_ok(
   '42501', null, 'the catalogs change only through migrations'
 );
 
+-- Safeguards that apply even to an active super admin
+select throws_ok(
+  $$ update public.profiles set role_id = 2 where id = current_setting('tests.sa')::uuid $$,
+  'cannot_change_own_role_or_status', 'a super admin cannot change their own role'
+);
+select lives_ok(
+  $$ update public.profiles set full_name = 'Owner' where id = current_setting('tests.sa')::uuid $$,
+  'a super admin can change their own name'
+);
+select throws_ok(
+  $$ update public.profiles set role_id = 1 where id = current_setting('tests.c1')::uuid $$,
+  'super_admin_not_assignable', 'the super admin role cannot be given from the app'
+);
+select lives_ok(
+  $$ update public.profiles set full_name = 'Other' where id = current_setting('tests.inactive_sa')::uuid $$,
+  'renaming someone who is already a super admin is allowed'
+);
+select throws_ok(
+  $$ insert into public.user_permissions values (current_setting('tests.inactive_sa')::uuid, 902, 'grant') $$,
+  'super_admin_has_no_adjustments', 'a super admin cannot receive adjustments'
+);
+select throws_ok(
+  $$ update public.user_permissions set user_id = current_setting('tests.inactive_sa')::uuid
+     where user_id = current_setting('tests.c1')::uuid $$,
+  'super_admin_has_no_adjustments', 'an adjustment cannot be moved to a super admin'
+);
+
+-- With SQL (no signed-in user) the role can be given, and it clears the adjustments
 select tests.as_admin();
+select lives_ok(
+  $$ update public.profiles set role_id = 1 where id = current_setting('tests.c1')::uuid $$,
+  'the super admin role can be given with SQL'
+);
+select is_empty(
+  $$ select 1 from public.user_permissions where user_id = current_setting('tests.c1')::uuid $$,
+  'becoming a super admin clears the adjustments'
+);
+
+-- There is always an active super admin. Leave only sa and c1, whatever else the database holds.
+update public.profiles set active = false
+where role_id = 1 and id not in (current_setting('tests.sa')::uuid, current_setting('tests.c1')::uuid);
+select throws_ok(
+  'update public.profiles set active = false where role_id = 1',
+  'last_super_admin_required', 'deactivating all of them at once is rejected'
+);
+select lives_ok(
+  $$ update public.profiles set role_id = 2 where id = current_setting('tests.c1')::uuid $$,
+  'a super admin can be demoted while another one is active'
+);
+select throws_ok(
+  $$ update public.profiles set active = false where id = current_setting('tests.sa')::uuid $$,
+  'last_super_admin_required', 'the last active super admin cannot be deactivated'
+);
+select throws_ok(
+  $$ update public.profiles set role_id = 2 where id = current_setting('tests.sa')::uuid $$,
+  'last_super_admin_required', 'the last active super admin cannot be demoted'
+);
+select throws_ok(
+  $$ delete from auth.users where id = current_setting('tests.sa')::uuid $$,
+  'last_super_admin_required', 'the last active super admin cannot be deleted'
+);
+
 select * from finish();
 rollback;
