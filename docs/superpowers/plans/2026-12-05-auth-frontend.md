@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- **Idioma:** archivos, carpetas, clases, variables, tipos, ids, pruebas y commits en inglés. En español solo lo que ve el usuario: textos, mensajes, `aria-label`, títulos y direcciones (`/inicio`, `/ajustes`, `/ajustes/usuarios`, `/recuperar-contrasena`, `/nueva-contrasena`; `/login` se conserva).
+- **Idioma:** archivos, carpetas, clases, variables, tipos, ids, pruebas y commits en inglés. En español solo lo que ve el usuario: textos, mensajes, `aria-label` y títulos. Las direcciones van en inglés (`/login`, `/home`, `/settings`, `/settings/users`, `/password-recovery`, `/new-password`).
 - **Los archivos marcados "Complete" ya existen:** completarlos, no crear duplicados. Conservar los nombres y tipos ya definidos en `src/app`.
 - Angular: standalone sin `standalone: true`; sin `changeDetection` explícito; `input()/output()/model()`; `inject()`; `@Service()` para singletons; control flow nativo; sin `ngClass`/`ngStyle`/`CommonModule`; rutas lazy. Ver `CLAUDE.md`.
 - Formularios con Signal Forms (`@angular/forms/signals`); modelos sin `null`/`undefined` (usar `''`, `0`, `[]`).
@@ -41,7 +41,7 @@ Definido en el plan de backend; aquí solo se consume.
 |---|---|
 | `my_permissions()` | Task 2 |
 | Tabla `profiles` con `roles(code)`; `mark_password_set()` | Task 3 |
-| Enlaces de correo hacia `/nueva-contrasena` | Task 8 |
+| Enlaces de correo hacia `/new-password` | Task 8 |
 | `list_users()`, `profiles`, `roles`, Edge Function `admin-users` | Task 9 |
 | `permissions`, `role_permissions`, `user_permissions` | Task 10 |
 
@@ -49,12 +49,12 @@ Definido en el plan de backend; aquí solo se consume.
 
 ## Review Focus
 
-1. **Enlace vencido o ya usado** → `/nueva-contrasena` muestra `El enlace venció o ya fue usado.` con enlace a `/recuperar-contrasena`. (Task 8)
+1. **Enlace vencido o ya usado** → `/new-password` muestra `El enlace venció o ya fue usado.` con enlace a `/password-recovery`. (Task 8)
 2. **Usuario desactivado con sesión abierta** → al volver a la pestaña o renovarse el token, se cierra la sesión, sale de la pantalla interna y el login muestra `Tu cuenta fue desactivada`. (Task 3 y 5)
 3. **Permiso revocado con la pantalla abierta** → la escritura muestra `No tienes permiso para realizar esta acción.`, nunca un éxito falso. (Task 3, 9 y 10)
 4. **Invitar un correo ya registrado** → muestra `Ya existe un usuario con ese correo`. (Task 9)
-5. **Recargar una ruta interna** (p. ej. `/ajustes/usuarios`) → no redirige a `/login` si hay sesión; si no la hay, tras el login vuelve a la dirección original. (Task 5 y 8)
-6. **Invitado que no creó su contraseña** → cualquier ruta interna lo lleva a `/nueva-contrasena`. (Task 5)
+5. **Recargar una ruta interna** (p. ej. `/settings/users`) → no redirige a `/login` si hay sesión; si no la hay, tras el login vuelve a la dirección original. (Task 5 y 8)
+6. **Invitado que no creó su contraseña** → cualquier ruta interna lo lleva a `/new-password`. (Task 5)
 7. **Falla de red** → la portada abre siempre, el login aparece en 5 segundos como máximo y los permisos ya cargados se conservan. (Task 2, 3 y 5)
 8. **Computadora desatendida** → la sesión se cierra tras 30 minutos sin uso, también si la pestaña estuvo cerrada o el equipo suspendido. (Task 7)
 
@@ -267,9 +267,9 @@ src/
 - Produces (cambian de `CanMatchFn` a `CanActivateFn`; todos esperan `whenReady()`):
   ```ts
   export const authReadyGuard: CanActivateFn;     // solo espera y devuelve true
-  export const authenticatedGuard: CanActivateFn; // sin acceso → '/login?returnUrl=<state.url>'; profile.passwordSet false → '/nueva-contrasena'
-  export const guestGuard: CanActivateFn;         // autenticado → '/inicio'
-  export const permissionGuard: CanActivateFn;    // lee route.data['permissions']; falta alguno → '/inicio' y aviso 'No tienes permiso para ver esa página.'
+  export const authenticatedGuard: CanActivateFn; // sin acceso → '/login?returnUrl=<state.url>'; profile.passwordSet false → '/new-password'
+  export const guestGuard: CanActivateFn;         // autenticado → '/home'
+  export const permissionGuard: CanActivateFn;    // lee route.data['permissions']; falta alguno → '/home' y aviso 'No tienes permiso para ver esa página.'
   ```
   Se usa `canActivate` porque un `canMatch` en el Shell (ruta vacía) mandaría al login cualquier dirección inexistente, y porque los guards del padre se evalúan antes que los del hijo.
 - Rutas de `app.routes.ts`, en este orden:
@@ -279,19 +279,19 @@ src/
   | `''` (`pathMatch: 'full'`) | `Home`, la portada pública actual | — |
   | `''` | `loadChildren` de `auth.routes`, **una sola vez** | los define `auth.routes` |
   | `''` | `Shell` | `authenticatedGuard` |
-  | ↳ `inicio` | `Dashboard` | — |
-  | ↳ `ajustes` | `Settings` (se agrega en Task 6) | `permissionGuard`, `data: { permissions: ['users.manage'] }` |
-  | ↳ `ajustes/usuarios` | `loadChildren` de `users.routes` | `permissionGuard`, `data: { permissions: ['users.manage'] }` |
+  | ↳ `home` | `Dashboard` | — |
+  | ↳ `settings` | `Settings` (se agrega en Task 6) | `permissionGuard`, `data: { permissions: ['users.manage'] }` |
+  | ↳ `settings/users` | `loadChildren` de `users.routes` | `permissionGuard`, `data: { permissions: ['users.manage'] }` |
   | `**` | `NotFound` | — |
 
-  `auth.routes.ts`: `login` → `Login` y `recuperar-contrasena` → `PasswordRecovery` con `guestGuard`; `nueva-contrasena` → `NewPassword` con `authReadyGuard`. Los componentes ya existen.
+  `auth.routes.ts`: `login` → `Login` y `password-recovery` → `PasswordRecovery` con `guestGuard`; `new-password` → `NewPassword` con `authReadyGuard`. Los componentes ya existen.
 - **Títulos:** cada ruta define `title` en español y `AppTitleStrategy` agrega ` · AquaCoop` (p. ej. `Usuarios · AquaCoop`); sin `title`, queda `AquaCoop`. Títulos: `Inicio de sesión`, `Recuperar contraseña`, `Nueva contraseña`, `Panel`, `Ajustes`, `Usuarios`, `Invitar usuario`, `Editar usuario`, `Permisos del usuario`, `Página no encontrada`. La portada conserva `AquaCoop`.
 - **Shell mínimo:** `<main id="content" tabindex="-1">` con `<router-outlet />`, `<app-notifications />` y la salida descrita abajo. El resto del layout llega en Task 6.
 - **Salida:** un `effect` del Shell navega a `/login` cuando `authenticated()` pasa a false, sea por el botón, por otra pestaña o por desactivación. Al estar en el Shell, no afecta a quien está en la portada.
 - [ ] **Step 1: Tests que fallan:**
-  - `authenticatedGuard`: sin sesión en `/ajustes/usuarios` → `/login?returnUrl=%2Fajustes%2Fusuarios`; autenticado → `true`; con `passwordSet: false` → `/nueva-contrasena`; no decide hasta que `whenReady()` termina. *(Review Focus 5 y 6)*
-  - `guestGuard` autenticado → `/inicio`. `permissionGuard` sin el permiso → `/inicio` y un aviso; con él → `true`.
-  - `RouterTestingHarness`: con sesión, `/ajustes/usuarios` termina en `/ajustes/usuarios`; `/login` carga `Login`; `/` carga `Home` aunque `whenReady()` nunca termine; una dirección inexistente sin sesión muestra `NotFound`.
+  - `authenticatedGuard`: sin sesión en `/settings/users` → `/login?returnUrl=%2Fsettings%2Fusers`; autenticado → `true`; con `passwordSet: false` → `/new-password`; no decide hasta que `whenReady()` termina. *(Review Focus 5 y 6)*
+  - `guestGuard` autenticado → `/home`. `permissionGuard` sin el permiso → `/home` y un aviso; con él → `true`.
+  - `RouterTestingHarness`: con sesión, `/settings/users` termina en `/settings/users`; `/login` carga `Login`; `/` carga `Home` aunque `whenReady()` nunca termine; una dirección inexistente sin sesión muestra `NotFound`.
   - Títulos: `/login` → `Inicio de sesión · AquaCoop`; `/` → `AquaCoop`.
   - Shell: al pasar `authenticated()` a false navega a `/login`. *(Review Focus 2)*
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
@@ -305,7 +305,7 @@ src/
 
 **Files:**
 - Create: `src/app/core/layout/nav-menu/nav-menu.ts`, `src/app/core/layout/account-menu/account-menu.ts`, `src/app/shared/components/page-header/page-header.ts`, `src/app/shared/components/user-avatar/user-avatar.ts`, `src/app/features/settings/settings.ts` (cada uno con su `.spec.ts`)
-- Modify: `src/app/core/layout/shell.ts` (+ `.html`, `.spec.ts`), `src/app/app.routes.ts` (ruta `ajustes`), `src/app/features/dashboard/dashboard.ts` (usar `PageHeader`), `src/styles.css` (agregar `navbar` y `avatar` a `include`)
+- Modify: `src/app/core/layout/shell.ts` (+ `.html`, `.spec.ts`), `src/app/app.routes.ts` (ruta `settings`), `src/app/features/dashboard/dashboard.ts` (usar `PageHeader`), `src/styles.css` (agregar `navbar` y `avatar` a `include`)
 
 **Interfaces:**
 - Consumes: `AuthService.profile/signOut`, `ROLE_LABELS`, directiva `hasPermission`, `ThemePicker` existente, Shell mínimo (Task 5).
@@ -320,12 +320,12 @@ src/
 - **UserAvatar:** círculo `avatar avatar-placeholder` con las iniciales de la primera y la última palabra; con una sola palabra, una inicial.
 - **NavMenu:** `<nav aria-label="Principal">` con lista `menu`, ícono (SVG con `aria-hidden="true"`) y texto. Los enlaces salen de un arreglo (texto, ícono, ruta, grupo, permiso opcional), para que cada módulo agregue una línea. Dos grupos separados por una línea: trabajo diario (`Inicio`) y configuración (`Ajustes` → `users.manage`). Un grupo sin enlaces visibles no muestra la línea. Enlace activo con `routerLinkActive="menu-active"` y `ariaCurrentWhenActive="page"`; `Ajustes` sigue activo en sus subpáginas. No agregar enlaces a módulos que todavía no existen (Miembros, Conexiones, Lecturas, Facturación, Cobros, Tarifas).
 - **AccountMenu:** botón redondo con `<app-user-avatar>` y `aria-label="Cuenta de {nombre}"`. Abre un panel con el overlay de CDK: nombre, rol (`ROLE_LABELS`), `<app-theme-picker variant="menu" />` y "Cerrar sesión". Es un panel con `aria-expanded`, no `role="menu"`, porque contiene el selector de temas. Cierra con Escape, clic afuera o al navegar, y devuelve el foco al botón; elegir un tema no lo cierra.
-- **Shell:** `<header class="navbar">` con la marca (gota + "AquaCoop", enlace a `/inicio`) a la izquierda y AccountMenu a la derecha. En escritorio (`lg:`), NavMenu fijo al costado; en pantallas pequeñas, botón "Abrir menú" que lo muestra desde la izquierda, con la marca arriba, en un `Dialog` de `@angular/cdk/dialog` (atrapa el foco, cierra con Escape, clic afuera y al navegar, y devuelve el foco al botón). `<router-outlet />` dentro de `<main id="content" tabindex="-1">`; "Saltar al contenido" como primer elemento enfocable, que enfoca `<main>` por código (con `<base href="/">`, un enlace `#content` llevaría a la portada); `<app-notifications />`. Sin campana de notificaciones: nada las genera todavía.
+- **Shell:** `<header class="navbar">` con la marca (gota + "AquaCoop", enlace a `/home`) a la izquierda y AccountMenu a la derecha. En escritorio (`lg:`), NavMenu fijo al costado; en pantallas pequeñas, botón "Abrir menú" que lo muestra desde la izquierda, con la marca arriba, en un `Dialog` de `@angular/cdk/dialog` (atrapa el foco, cierra con Escape, clic afuera y al navegar, y devuelve el foco al botón). `<router-outlet />` dentro de `<main id="content" tabindex="-1">`; "Saltar al contenido" como primer elemento enfocable, que enfoca `<main>` por código (con `<base href="/">`, un enlace `#content` llevaría a la portada); `<app-notifications />`. Sin campana de notificaciones: nada las genera todavía.
 - **PageHeader:** `<h1>`, subtítulo opcional, enlace para volver opcional (flecha + texto) y espacio para la acción principal, que en celular ocupa todo el ancho.
 - **Settings:** lista de enlaces a cada sección de configuración, filtrada por permisos; por ahora, solo `Usuarios`.
 - [ ] **Step 1: Tests que fallan:**
   - UserAvatar: `Ana María Pérez` → `AP`; `Ana` → `A`.
-  - NavMenu: sin permisos muestra solo `Inicio`, sin línea divisoria; con `users.manage`, también `Ajustes`, que queda activo en `/ajustes/usuarios`.
+  - NavMenu: sin permisos muestra solo `Inicio`, sin línea divisoria; con `users.manage`, también `Ajustes`, que queda activo en `/settings/users`.
   - AccountMenu: muestra nombre y rol; "Cerrar sesión" llama `signOut`; Escape cierra y devuelve el foco; cambiar el tema no lo cierra.
   - PageHeader: muestra el enlace para volver y el subtítulo solo si se le pasan.
   - Shell: "Saltar al contenido" enfoca `<main>` sin cambiar la dirección; "Abrir menú" abre el diálogo y una navegación lo cierra.
@@ -370,7 +370,7 @@ src/
   - "Seguir conectado" y Escape vuelven a `active`; "Cerrar sesión" llama `signOut`.
   - vence, la persona vuelve a ingresar → `state()` es `active` y la sesión nueva sigue abierta.
   - Shell: `expired` llama `signOut('Tu sesión se cerró por inactividad.')` una sola vez; al destruirse llama `stop()`.
-  - `authenticatedGuard` con sesión y `hasExpired()` true → cierra la sesión y va a `/login`; un invitado sin contraseña va a `/nueva-contrasena` aunque haya un registro antiguo.
+  - `authenticatedGuard` con sesión y `hasExpired()` true → cierra la sesión y va a `/login`; un invitado sin contraseña va a `/new-password` aunque haya un registro antiguo.
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar.
 - [ ] **Step 4:** `npm test -- --watch=false` y `npm run build` → Expected: PASS.
@@ -390,26 +390,26 @@ src/
   - **Login:** conservar el diseño actual y conectarle la lógica. **No cambiar las cifras fijas (1.240, 1.586 y 12) ni los círculos del panel:** el usuario decidió dejarlos así por ahora.
     - Campos `email` (required, email) y `password` (required).
     - El botón **conserva el texto "Iniciar sesión"**, pasa a `type="submit"` y, mientras envía, se deshabilita y muestra `loading loading-spinner` (`aria-hidden="true"`).
-    - "¿Olvidaste tu contraseña?" pasa de botón a enlace hacia `/recuperar-contrasena`.
+    - "¿Olvidaste tu contraseña?" pasa de botón a enlace hacia `/password-recovery`.
     - El botón del ojo alterna la visibilidad y su `aria-label` (`Mostrar contraseña` / `Ocultar contraseña`).
     - Quitar la casilla "Recordarme": la sesión siempre se conserva hasta cerrarla o hasta 30 minutos sin uso.
     - Quitar `role="alert"` del aviso informativo fijo; ese rol queda solo para errores (`alert alert-error`).
     - `signOutNotice()` se muestra arriba si no está vacío.
-    - Éxito → navega a `returnUrl` (solo si empieza con `/` y no con `//` ni `/\`) o a `/inicio`.
+    - Éxito → navega a `returnUrl` (solo si empieza con `/` y no con `//` ni `/\`) o a `/home`.
     - Si `authenticated()` pasa a true con el login abierto (carga lenta que terminó), navega igual que tras un ingreso.
   - **PasswordRecovery:** campo `email`; al enviar muestra el mensaje neutro de Global Constraints. Solo un error de red o de límite muestra otro mensaje. Enlace para volver al login.
-  - **NewPassword:** si no hay `session()` o el fragmento trae `error_code=otp_expired`, muestra `El enlace venció o ya fue usado.` y un enlace a `/recuperar-contrasena`. Si no, campos `password` (minLength 8) y `confirmation` (`Las contraseñas no coinciden`); éxito → `/inicio`.
+  - **NewPassword:** si no hay `session()` o el fragmento trae `error_code=otp_expired`, muestra `El enlace venció o ya fue usado.` y un enlace a `/password-recovery`. Si no, campos `password` (minLength 8) y `confirmation` (`Las contraseñas no coinciden`); éxito → `/home`.
   - **Portada:** los dos enlaces "Ingresar a mi cuenta (Socios / Lecturadores)" pasan a `Ingresar (personal autorizado)`, porque los socios todavía no tienen acceso.
   - PasswordRecovery y NewPassword siguen el estilo del login e incluyen `<app-theme-picker />`.
   - Accesibilidad: un `<h1>` por pantalla, `<label for>` en cada campo, clase `input` (más `input-error` si es inválido), errores en `<p class="text-error">` vinculados con `aria-describedby` y `aria-invalid`, foco al primer campo inválido al enviar y foco al error del servidor.
 - [ ] **Step 1: Tests que fallan:**
-  - Login: enviar vacío no llama `signIn` y muestra `El correo es obligatorio`; credenciales válidas llaman `signIn('a@b.com','12345678')` y navegan a `/ajustes/usuarios` con `returnUrl=/ajustes/usuarios`; `returnUrl=//malicious.com` navega a `/inicio`; un error muestra su texto en `[role=alert]`; doble clic llama `signIn` una sola vez; el ojo alterna el tipo del campo; no existe `#remember`; el botón dice `Iniciar sesión`.
+  - Login: enviar vacío no llama `signIn` y muestra `El correo es obligatorio`; credenciales válidas llaman `signIn('a@b.com','12345678')` y navegan a `/settings/users` con `returnUrl=/settings/users`; `returnUrl=//malicious.com` navega a `/home`; un error muestra su texto en `[role=alert]`; doble clic llama `signIn` una sola vez; el ojo alterna el tipo del campo; no existe `#remember`; el botón dice `Iniciar sesión`.
   - Actualizar en `login.spec.ts` las pruebas que esperan "Recordarme", botones sin función y `role="alert"` en el aviso fijo.
   - PasswordRecovery: tras enviar muestra el mensaje neutro exacto.
   - NewPassword: sin sesión muestra `El enlace venció o ya fue usado.` *(Review Focus 1)*; con sesión, contraseñas distintas muestran `Las contraseñas no coinciden` y no llaman `changePassword`; con `abc` muestra `Mínimo 8 caracteres`.
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar con Signal Forms (`form`, `FormField`, `submit`, `required`, `email`, `minLength`, `validate`).
-- [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con el backend local: iniciar sesión, recuperar la contraseña y abrir el enlace de la bandeja local → Expected: define la contraseña y entra a `/inicio`. Revisar las tres pantallas con axe.
+- [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con el backend local: iniciar sesión, recuperar la contraseña y abrir el enlace de la bandeja local → Expected: define la contraseña y entra a `/home`. Revisar las tres pantallas con axe.
 - [ ] **Step 5:** Commit `feat(auth): add login, password recovery and new password screens`.
 
 ---
@@ -433,11 +433,11 @@ src/
   deactivate(id: string): Promise<OperationResult>;  reactivate(id: string): Promise<OperationResult>;
   resendInvitation(id: string): Promise<OperationResult>;  sendPasswordReset(id: string): Promise<OperationResult>;
   ```
-  Rutas: `''` → `UserList`, `nuevo` → `UserForm`, `:id/editar` → `UserForm`, `:id/permisos` → `UserPermissions` (se completa en Task 10).
+  Rutas: `''` → `UserList`, `new` → `UserForm`, `:id/edit` → `UserForm`, `:id/permissions` → `UserPermissions` (se completa en Task 10).
 - Comportamiento:
   - **Errores de la función:** en respuestas 4xx/5xx, `invoke` devuelve un `FunctionsHttpError` cuyo cuerpo se lee con `await error.context.json()`; de ahí sale `message`. Si no se puede leer, usar el mensaje genérico.
   - **Rol al guardar:** `update` recibe el código (`cashier`) y obtiene el `role_id` de la tabla `roles` por `code`; no escribir los números en el código.
-  - **Abrir o recargar `:id/editar` y `:id/permisos`:** ambas pantallas cargan a la persona con `get(id)` y muestran estado de carga, error con "Reintentar" y, si no existe, `Usuario no encontrado` con enlace a `/ajustes/usuarios`.
+  - **Abrir o recargar `:id/edit` y `:id/permissions`:** ambas pantallas cargan a la persona con `get(id)` y muestran estado de carga, error con "Reintentar" y, si no existe, `Usuario no encontrado` con enlace a `/settings/users`.
   - **Propia cuenta:** tras guardar el propio nombre, llamar `AuthService.refresh()` para actualizar la barra superior.
   - **Lista:** encabezado con el total (`4 usuarios`) y la acción "Invitar usuario". En escritorio (`lg:`), `<table class="table">` con Nombre, Correo, Rol, Estado (`Activo` / `Inactivo` / `Invitación pendiente` como `badge` con texto) y `UserActions` por fila (`@angular/aria/menu`, apariencia `menu`, panel con el overlay de CDK): Editar, Permisos (oculto para super admin), Reenviar invitación (solo pendientes activos), Enviar restablecimiento (solo activos), Desactivar/Reactivar (con `ConfirmDialog`; oculto en la propia cuenta). El resultado de cada acción se muestra con `NotificationsService`. Incluye estados de carga, error con "Reintentar" y lista vacía.
   - **Estado:** un solo `badge` por persona, con esta prioridad: `Inactivo`, `Invitación pendiente`, `Activo`. Un invitado desactivado se muestra como `Inactivo` y no se le puede reenviar la invitación hasta reactivarlo.
@@ -452,10 +452,10 @@ src/
   - Super administrador: al editarlo, el rol aparece como texto, no hay `select` y `update` se llama solo con `fullName`.
   - Lista: un pendiente muestra `Invitación pendiente` y `Reenviar invitación`; un super admin no muestra `Permisos`; la propia cuenta no muestra `Desactivar`; cancelar no desactiva y confirmar llama `deactivate(id)` una vez.
   - `update` con rol `cashier` envía el `role_id` que devuelve la tabla `roles`; `get` de un id inexistente → `{ ok: true, value: null }`.
-  - Formulario: abrir directamente `/ajustes/usuarios/<id>/editar` carga los datos; un id inexistente muestra `Usuario no encontrado`; editar la propia cuenta llama `refresh()`; correo inválido no llama `invite`; el select ofrece solo `Administrador (Cajero)` y `Lector de medidores`; una invitación exitosa navega a `/ajustes/usuarios` y muestra `Invitación enviada a a@b.com`.
+  - Formulario: abrir directamente `/settings/users/<id>/edit` carga los datos; un id inexistente muestra `Usuario no encontrado`; editar la propia cuenta llama `refresh()`; correo inválido no llama `invite`; el select ofrece solo `Administrador (Cajero)` y `Lector de medidores`; una invitación exitosa navega a `/settings/users` y muestra `Invitación enviada a a@b.com`.
 - [ ] **Step 2:** `npm test -- --watch=false` → Expected: FAIL.
 - [ ] **Step 3:** Implementar.
-- [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con `supabase functions serve` activo: invitar a un cajero; abrir la invitación e intentar ir a `/inicio` sin crear contraseña (debe volver a `/nueva-contrasena`); crearla y entrar; confirmar que no ve "Usuarios" ni puede abrir `/ajustes/usuarios`; desactivarlo como super admin y confirmar que, al volver a su pestaña, sale al login con `Tu cuenta fue desactivada`.
+- [ ] **Step 4:** `npm test -- --watch=false` → PASS. Prueba manual con `supabase functions serve` activo: invitar a un cajero; abrir la invitación e intentar ir a `/home` sin crear contraseña (debe volver a `/new-password`); crearla y entrar; confirmar que no ve "Usuarios" ni puede abrir `/settings/users`; desactivarlo como super admin y confirmar que, al volver a su pestaña, sale al login con `Tu cuenta fue desactivada`.
 - [ ] **Step 5:** Commit `feat(users): add user list, invitations and editing`.
 
 ---
@@ -493,5 +493,5 @@ src/
 **Interfaces:** ninguna nueva.
 
 - [ ] **Step 1:** Completar en `README.md` (en español): `npm start`, `npm test` y cómo completar `environment.ts` con URL y publishable key (Project Settings → API). Marcar en `docs/pendientes.md` el menú completo de temas.
-- [ ] **Step 2:** Verificar con el backend local: `npm start` e iniciar sesión con el super admin local → Expected: entra a `/inicio`. Revisar con axe el Shell, la lista, el formulario y los permisos.
+- [ ] **Step 2:** Verificar con el backend local: `npm start` e iniciar sesión con el super admin local → Expected: entra a `/home`. Revisar con axe el Shell, la lista, el formulario y los permisos.
 - [ ] **Step 3:** Commit `docs: add frontend setup guide`.

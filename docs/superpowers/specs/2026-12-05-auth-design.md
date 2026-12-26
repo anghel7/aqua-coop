@@ -56,7 +56,7 @@ base de datos, no solo oculto en la interfaz.
 - Accesibilidad: AXE sin errores, WCAG AA (foco, contraste, ARIA) en login y gestión de usuarios.
 - Tests con Vitest (ya configurado).
 - **Idioma:** archivos, código, base de datos y commits en inglés; en español solo lo que ve el usuario
-  (textos, mensajes, correos y direcciones como `/inicio`).
+  (textos, mensajes y correos). Las direcciones también van en inglés, como `/home`.
 - **Entorno Supabase:** existe un proyecto hospedado en blanco (del usuario). Docker 27 está
   instalado en la máquina de desarrollo. **Decisión (del diseñador):** desarrollo local con Supabase
   CLI (como `devDependency`) + Docker: migraciones y pruebas SQL (pgTAP) contra la base local
@@ -168,7 +168,7 @@ Cada módulo de negocio futuro agrega sus permisos por migración (p. ej. `payme
 Crear usuarios en Supabase Auth requiere la clave secreta, que nunca va al frontend. La Edge Function
 `admin-users` (Deno, en `supabase/functions/`) ofrece estas acciones:
 
-- **`invite`**: `auth.admin.inviteUserByEmail(email, { redirectTo: <app>/nueva-contrasena })` + fila en
+- **`invite`**: `auth.admin.inviteUserByEmail(email, { redirectTo: <app>/new-password })` + fila en
   `profiles` con nombre y rol. Antes comprueba que el correo no tenga cuenta, porque Supabase no da error al
   invitar a alguien pendiente. Si falla el perfil no se borra nada: se repite la invitación.
 - **`resend_invitation`**: para quien aún no creó su contraseña. Si ya abrió la invitación, Supabase no
@@ -244,9 +244,9 @@ supabase/
 - **Guards** (funcionales, `canActivate`; un `canMatch` en el Shell mandaría al login las direcciones
   inexistentes):
   - `authenticatedGuard` → sin sesión, va a `/login` guardando la dirección de retorno; sin contraseña
-    creada, va a `/nueva-contrasena`.
-  - `guestGuard` → con sesión, va a `/inicio`.
-  - `permissionGuard` → si falta un permiso de `data.permissions`, va a `/inicio` con un aviso.
+    creada, va a `/new-password`.
+  - `guestGuard` → con sesión, va a `/home`.
+  - `permissionGuard` → si falta un permiso de `data.permissions`, va a `/home` con un aviso.
 - **Salida**: al terminar la sesión por cualquier motivo, el Shell navega a `/login`.
 
 ### Layout interno
@@ -260,12 +260,12 @@ desplegable en celular. "Usuarios" son las cuentas del personal, va dentro de "A
 
 ```
 ''                                              (features/home, pública)
-'login', 'recuperar-contrasena'  [guestGuard]   (features/auth)
-'nueva-contrasena'               [authReadyGuard]
+'login', 'password-recovery'  [guestGuard]   (features/auth)
+'new-password'               [authReadyGuard]
 ''  (Shell)                      [authenticatedGuard]
-   'inicio'                                     (features/dashboard)
-   'ajustes'           [permissionGuard: users.manage]  (features/settings)
-   'ajustes/usuarios'  [permissionGuard: users.manage]  (features/users)
+   'home'                                     (features/dashboard)
+   'settings'           [permissionGuard: users.manage]  (features/settings)
+   'settings/users'  [permissionGuard: users.manage]  (features/users)
 '**'                                            (features/not-found)
 ```
 
@@ -287,12 +287,12 @@ deshabilitado + indicador mientras se envía.
 ## 11. Contraseñas y correo (decidido por el usuario: invitación por correo)
 
 - **Alta de personal:** el super administrador ingresa nombre, correo y rol; la persona recibe una
-  invitación por correo, abre el enlace y define su contraseña en `/nueva-contrasena`. Nadie más
+  invitación por correo, abre el enlace y define su contraseña en `/new-password`. Nadie más
   conoce nunca su contraseña.
 - **Vencimiento:** los enlaces de invitación y de recuperación duran 24 horas.
 - **Estado "invitación pendiente"** en la lista de usuarios (`profiles.password_set = false`,
   aunque ya haya abierto el enlace), con acción "reenviar invitación".
-- **"Olvidé mi contraseña"** en el login: `resetPasswordForEmail` → enlace a `/nueva-contrasena`.
+- **"Olvidé mi contraseña"** en el login: `resetPasswordForEmail` → enlace a `/new-password`.
   La misma pantalla sirve para invitación y recuperación (ambos enlaces abren
   una sesión). El mensaje tras solicitar recuperación es siempre neutro ("si el correo
   existe, recibirás un enlace") para no revelar qué correos están registrados.

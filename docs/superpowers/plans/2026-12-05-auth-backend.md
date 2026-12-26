@@ -38,7 +38,7 @@ Si cambia un nombre, parámetro o respuesta, actualizar también el plan de fron
 | `my_permissions()`, `list_users()`, `mark_password_set()` | Task 2 |
 | Políticas RLS y errores de triggers | Task 3 |
 | Edge Function `admin-users` | Task 4 |
-| Enlaces de correo hacia `<url de la app>/nueva-contrasena` | Task 1 y 4 |
+| Enlaces de correo hacia `<url de la app>/new-password` | Task 1 y 4 |
 
 **Cómo se ve un rechazo:** un `insert` no permitido falla con `42501`. Un `update` o `delete` filtrado por RLS **no da error: afecta 0 filas**. El frontend debe comprobar las filas devueltas.
 
@@ -106,7 +106,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 - Produces (datos en la migración): los tres roles y el permiso 1 `users.manage` (`module = 'users'`, `module_label = 'Usuarios'`, `description = 'Gestionar usuarios'`, `assignable = false`).
 - Produces (helpers, esquema `tests`): `tests.create_user(p_email text, p_role text) returns uuid` (inserta en `auth.users` y `profiles`), `tests.as_user(p_id uuid)` (rol `authenticated` y `request.jwt.claims` con `sub`), `tests.as_anon()`, `tests.as_admin()` (vuelve a `postgres`, sin claims). Los helpers deben poder ejecutarse también después de cambiar de rol.
 
-- [x] **Step 1:** `npm i -D supabase`, `npx supabase init`. En `config.jsonc` (la CLI 3 usa este formato en vez de `config.toml`): en `auth`, `minimum_password_length: 8`, `enable_signup: false`, `site_url: "http://localhost:4200"`, `additional_redirect_urls: ["http://localhost:4200/nueva-contrasena"]`; en `db.seed`, `enabled: false`. En `auth.email`: `otp_expiry: 86400`, y no desactivar `enabled`, porque deshabilita el ingreso por correo. En `analytics`, `enabled: false`: en Windows su recolector de registros necesita abrir el puerto 2375 de Docker sin contraseña; los registros se ven con `docker logs`. Scripts: `"db:start": "supabase start"`, `"db:reset": "supabase db reset"`, `"db:test": "supabase test db"`. Ejecutar `npm run db:start` → Expected: muestra API URL, publishable key y URL de la bandeja de correo local.
+- [x] **Step 1:** `npm i -D supabase`, `npx supabase init`. En `config.jsonc` (la CLI 3 usa este formato en vez de `config.toml`): en `auth`, `minimum_password_length: 8`, `enable_signup: false`, `site_url: "http://localhost:4200"`, `additional_redirect_urls: ["http://localhost:4200/new-password"]`; en `db.seed`, `enabled: false`. En `auth.email`: `otp_expiry: 86400`, y no desactivar `enabled`, porque deshabilita el ingreso por correo. En `analytics`, `enabled: false`: en Windows su recolector de registros necesita abrir el puerto 2375 de Docker sin contraseña; los registros se ven con `docker logs`. Scripts: `"db:start": "supabase start"`, `"db:reset": "supabase db reset"`, `"db:test": "supabase test db"`. Ejecutar `npm run db:start` → Expected: muestra API URL, publishable key y URL de la bandeja de correo local.
 - [x] **Step 2:** `000_setup.test.sql`: crea la extensión `pgtap` y el esquema `tests` con sus helpers **fuera** de la transacción, y termina con una prueba mínima (`begin; select plan(1); select ok(true, 'helpers installed'); select * from finish(); rollback;`). Es el único archivo que persiste cambios, y solo en la base local; se ejecuta primero por orden alfabético.
 - [x] **Step 3: Test que falla** — `001_schema.test.sql` (`begin; select plan(n); ... select * from finish(); rollback;`, igual que los siguientes):
   - `has_table` para las 5 tablas; `col_is_pk('public','user_permissions', array['user_id','permission_id'])`.
@@ -218,7 +218,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
       setBanned(id: string, banned: boolean): Promise<boolean>; // ban_duration '876000h' / 'none'
       sendRecovery(email: string, redirectTo: string): Promise<boolean>;
     };
-    appUrl: string; // env APP_URL; redirectTo = `${appUrl}/nueva-contrasena`
+    appUrl: string; // env APP_URL; redirectTo = `${appUrl}/new-password`
   }
   ```
   `index.ts` construye `Dependencies` con `createClient` (`npm:@supabase/supabase-js@2`) usando `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, `SUPABASE_SECRET_KEYS` y `APP_URL`, y llama `Deno.serve(req => handle(req, deps))`. Las dos variables de claves son un JSON por nombre: `JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default']`. `getCaller` valida el token con `auth.getUser(jwt)` y lee rol y estado de `profiles`; un perfil inactivo no es super admin. Mantener `verify_jwt = true` (valor por defecto) para `admin-users`.
@@ -233,7 +233,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - sin `Authorization`, o `getCaller` → null → 401 `unauthenticated`.
   - llamador que no es super admin → 403 `forbidden` y ninguna llamada a `admin.*`.
   - `invite` con correo `not-an-email`, `fullName` vacío o `roleCode` igual a `'other'` o `'super_admin'` → 400 `invalid_data`.
-  - `invite` válido (también con `meter_reader`) → 200 `{ ok: true, userId }`, `redirectTo = 'https://app.test/nueva-contrasena'` y `createProfile` con los datos.
+  - `invite` válido (también con `meter_reader`) → 200 `{ ok: true, userId }`, `redirectTo = 'https://app.test/new-password'` y `createProfile` con los datos.
   - `invite` con `'  Ana@Test.COM '` → `staffEmailExists` y `admin.invite` reciben `ana@test.com`.
   - `staffEmailExists` → true → 409, `Ya existe un usuario con ese correo`, y ni `admin.invite` ni `createProfile` se llaman. *(Review Focus 4)*
   - `admin.invite` → `email_exists` → 409 con el mismo mensaje.
@@ -265,7 +265,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   1. **Desarrollo local:** requisitos (Node, Docker), `npm install`, `npm run db:start`, `npm run db:reset`, crear el super admin local (sección 6, en el Studio local; `db:reset` lo borra), `npx supabase functions serve admin-users --env-file supabase/functions/.env.local`, bandeja de correos local.
   2. **Pruebas:** `npm run db:test`, `npm run fn:test`.
   3. **Proyecto hospedado:** `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy admin-users`, `npx supabase secrets set APP_URL=<url de producción>`.
-  4. **Auth en el panel:** desactivar registro público, `Site URL` y `Redirect URLs` (`<url>/nueva-contrasena`), largo mínimo de contraseña 8, vencimiento de enlaces en 86400 segundos (Email OTP Expiration), plantillas (copiar desde `supabase/templates/`).
+  4. **Auth en el panel:** desactivar registro público, `Site URL` y `Redirect URLs` (`<url>/new-password`), largo mínimo de contraseña 8, vencimiento de enlaces en 86400 segundos (Email OTP Expiration), plantillas (copiar desde `supabase/templates/`).
   5. **SMTP propio (obligatorio en producción):** dónde se configura (Authentication → Emails → SMTP Settings), datos necesarios (host, puerto, usuario, contraseña, remitente) y aviso del límite del correo incluido.
   6. **Super administrador (quien creó el sistema):** en Authentication → Users → "Add user", crear el usuario con correo y contraseña, ya confirmado; luego, en el SQL editor: `insert into public.profiles (id, full_name, role_id, password_set) values ('<uuid>', '<nombre>', 1, true);`.
   7. **Problema poco frecuente:** si una invitación falló a la mitad y la persona ya abrió el enlace, al reinvitarla dirá que el correo ya existe, pero no aparecerá en la lista de usuarios. Se resuelve borrando ese usuario **sin perfil** en Authentication → Users e invitándolo otra vez.

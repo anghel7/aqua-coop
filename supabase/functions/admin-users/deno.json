@@ -1,4 +1,6 @@
 {
   "nodeModulesDir": "none",
-  "imports": {}
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0"
+  }
 }

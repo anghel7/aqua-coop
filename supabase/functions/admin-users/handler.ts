@@ -104,7 +104,7 @@ async function processRequest(req: Request, deps: Dependencies): Promise<AdminUs
   const data = req.method === 'POST' ? parseRequest(await readJson(req)) : null;
   if (!data) return failure('invalid_data');
 
-  const redirectTo = `${deps.appUrl.replace(/\/+$/, '')}/nueva-contrasena`;
+  const redirectTo = `${deps.appUrl.replace(/\/+$/, '')}/new-password`;
   if (data.action === 'invite') return invite(data, deps.admin, redirectTo);
   if (data.action === 'deactivate' && data.userId === caller.id.toLowerCase()) {
     return failure('own_account');

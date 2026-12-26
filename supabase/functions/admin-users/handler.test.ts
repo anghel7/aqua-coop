@@ -3,7 +3,7 @@ import { type Dependencies, handle } from './handler.ts';
 
 const CALLER_ID = '00000000-0000-4000-8000-000000000001';
 const USER_ID = '00000000-0000-4000-8000-000000000002';
-const REDIRECT = 'https://app.test/nueva-contrasena';
+const REDIRECT = 'https://app.test/new-password';
 const INVITE = {
   action: 'invite',
   email: 'ana@test.com',
