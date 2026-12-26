@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(36);
 
 -- Fixtures
 select set_config('tests.admin', tests.create_user('admin@functions.test', 'super_admin')::text, true);
@@ -137,6 +137,25 @@ select throws_ok('select * from public.list_users()', '42501', null, 'a user wit
 
 select tests.as_anon();
 select throws_ok('select * from public.list_users()', '42501', null, 'anon cannot list users');
+
+-- mark_password_set()
+select tests.as_user(current_setting('tests.adjusted')::uuid);
+select lives_ok('select public.mark_password_set()', 'a user can mark their own password as set');
+select lives_ok('select public.mark_password_set()', 'calling it again is harmless');
+
+select tests.as_user(gen_random_uuid());
+select lives_ok('select public.mark_password_set()', 'without a profile it does nothing');
+
+select tests.as_anon();
+select throws_ok('select public.mark_password_set()', '42501', null, 'anon cannot call mark_password_set');
+
+select tests.as_user(current_setting('tests.admin')::uuid);
+select results_eq(
+  $$ select email from public.list_users()
+     where email like '%@functions.test' and not invitation_pending order by email collate "C" $$,
+  $$ values ('adjusted@functions.test'), ('cashier@functions.test') $$,
+  'only the caller stops being pending'
+);
 
 select tests.as_admin();
 select * from finish();

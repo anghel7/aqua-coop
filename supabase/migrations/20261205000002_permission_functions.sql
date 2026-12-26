@@ -97,3 +97,21 @@ $$;
 
 revoke execute on function public.list_users() from public, anon, service_role;
 grant execute on function public.list_users() to authenticated;
+
+-- Records that the caller has created a password, so the invitation is no longer pending.
+-- Needed because Supabase does not tell an invitation session from a normal one.
+create or replace function public.mark_password_set()
+returns void
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+  update public.profiles
+  set password_set = true
+  where id = auth.uid()
+    and not password_set;
+$$;
+
+revoke execute on function public.mark_password_set() from public, anon, service_role;
+grant execute on function public.mark_password_set() to authenticated;
