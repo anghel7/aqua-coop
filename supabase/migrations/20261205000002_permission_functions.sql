@@ -48,3 +48,19 @@ $$;
 
 revoke execute on function public.has_permission(text) from public, anon, service_role;
 grant execute on function public.has_permission(text) to authenticated;
+
+-- Codes of every permission the caller has, sorted. Empty (not null) when there are none.
+create or replace function public.my_permissions()
+returns text[]
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(array_agg(p.code order by p.code collate "C"), '{}')
+  from public.permissions p
+  where public.has_permission(p.code);
+$$;
+
+revoke execute on function public.my_permissions() from public, anon, service_role;
+grant execute on function public.my_permissions() to authenticated;

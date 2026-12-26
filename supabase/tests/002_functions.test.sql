@@ -1,5 +1,5 @@
 begin;
-select plan(18);
+select plan(25);
 
 -- Fixtures
 select set_config('tests.admin', tests.create_user('admin@functions.test', 'super_admin')::text, true);
@@ -10,6 +10,9 @@ select set_config('tests.inactive_cashier', tests.create_user('inactive-cashier@
 select set_config('tests.reader', tests.create_user('reader@functions.test', 'meter_reader')::text, true);
 update public.profiles set active = false
 where id in (current_setting('tests.inactive_admin')::uuid, current_setting('tests.inactive_cashier')::uuid);
+
+-- Start without role permissions, so the results do not depend on other local data.
+delete from public.role_permissions;
 
 -- Cashiers get tests.view and tests.edit from their role; nobody gets tests.extra by default.
 insert into public.permissions (id, code, description, module, module_label)
@@ -74,6 +77,31 @@ select is(public.has_permission('any.thing'), false, 'an inactive super admin ha
 
 select tests.as_anon();
 select throws_ok($$ select public.has_permission('tests.view') $$, '42501', null, 'anon cannot call has_permission');
+
+-- my_permissions()
+select tests.as_user(current_setting('tests.cashier')::uuid);
+select is(public.my_permissions(), array['tests.edit', 'tests.view'], 'a cashier gets the role permissions, sorted');
+
+select tests.as_user(current_setting('tests.adjusted')::uuid);
+select is(public.my_permissions(), array['tests.edit', 'tests.extra'], 'the adjustments are applied');
+
+select tests.as_user(current_setting('tests.inactive_cashier')::uuid);
+select is(public.my_permissions(), array[]::text[], 'an inactive user gets an empty list, not null');
+
+select tests.as_user(current_setting('tests.reader')::uuid);
+select is(public.my_permissions(), array[]::text[], 'a role without permissions gets an empty list');
+
+select tests.as_user(current_setting('tests.admin')::uuid);
+select ok(
+  public.my_permissions() @> array['tests.edit', 'tests.extra', 'tests.view', 'users.manage'],
+  'a super admin gets every permission'
+);
+
+select tests.as_user(current_setting('tests.inactive_admin')::uuid);
+select is(public.my_permissions(), array[]::text[], 'an inactive super admin gets an empty list');
+
+select tests.as_anon();
+select throws_ok('select public.my_permissions()', '42501', null, 'anon cannot call my_permissions');
 
 select tests.as_admin();
 select * from finish();
