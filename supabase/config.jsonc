@@ -282,13 +282,17 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Emails sent to the staff, in Spanish
+      "template": {
+        "invite": {
+          "subject": "Invitación a AquaCoop",
+          "content_path": "./supabase/templates/invitation.html"
+        },
+        "recovery": {
+          "subject": "Restablece tu contraseña de AquaCoop",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

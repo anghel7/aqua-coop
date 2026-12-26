@@ -229,7 +229,7 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
 - Toda acción con `userId` llama antes a `getUser`; si devuelve null → 404.
 - `resend_invitation`: solo si `passwordSet` es false (si no, 400). Llama `invite`; si responde `email_exists`, el invitado ya abrió su enlace sin crear contraseña y Supabase no permite reinvitarlo: se envía `sendRecovery`, que lleva a la misma pantalla.
 
-- [ ] **Step 1: Tests que fallan** — `handler.test.ts` con dependencias falsas (objetos con contadores):
+- [x] **Step 1: Tests que fallan** — `handler.test.ts` con dependencias falsas (objetos con contadores):
   - sin `Authorization`, o `getCaller` → null → 401 `unauthenticated`.
   - llamador que no es super admin → 403 `forbidden` y ninguna llamada a `admin.*`.
   - `invite` con correo `not-an-email`, `fullName` vacío o `roleCode` igual a `'other'` o `'super_admin'` → 400 `invalid_data`.
@@ -247,10 +247,10 @@ No hay `seed.sql`: `supabase db push` no lo aplica por defecto, así que los dat
   - `resend_invitation` y `send_password_reset` con usuario inactivo → 409 `user_inactive` y ningún correo enviado.
   - `send_password_reset` con id inexistente → 404.
   - `OPTIONS` → 204 con headers CORS y `Access-Control-Allow-Origin: https://app.test`.
-- [ ] **Step 2:** `npm run fn:test` → Expected: FAIL (`handle` no existe).
-- [ ] **Step 3:** Implementar `handler.ts` (sin imports de Deno ni de Supabase: solo tipos y lógica), luego `index.ts`. Plantillas: asuntos `Invitación a AquaCoop` y `Restablece tu contraseña de AquaCoop`, usando `{{ .ConfirmationURL }}`.
-- [ ] **Step 4:** `npm run fn:test` → Expected: PASS. Prueba manual: `npx supabase functions serve admin-users --env-file supabase/functions/.env.local` (con `APP_URL=http://localhost:4200`) e invocar con `curl` usando el JWT de un super admin local → Expected: 200 y correo visible en la bandeja local. Repetir la misma invitación → 409, y el usuario sigue en la lista. Si el stack local no entrega `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS`, detenerse y avisar; no volver a las claves antiguas.
-- [ ] **Step 5:** Commit `feat(fn): add admin-users edge function and email templates`.
+- [x] **Step 2:** `npm run fn:test` → Expected: FAIL (`handle` no existe).
+- [x] **Step 3:** Implementar `handler.ts` (sin imports de Deno ni de Supabase: solo tipos y lógica), luego `index.ts`. Plantillas: asuntos `Invitación a AquaCoop` y `Restablece tu contraseña de AquaCoop`, usando `{{ .ConfirmationURL }}`.
+- [x] **Step 4:** `npm run fn:test` → Expected: PASS. Prueba manual: `npx supabase functions serve admin-users --env-file supabase/functions/.env.local` (con `APP_URL=http://localhost:4200`) e invocar con `curl` usando el JWT de un super admin local → Expected: 200 y correo visible en la bandeja local. Repetir la misma invitación → 409, y el usuario sigue en la lista. Si el stack local no entrega `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS`, detenerse y avisar; no volver a las claves antiguas.
+- [x] **Step 5:** Commit `feat(fn): add admin-users edge function and email templates`.
 
 ---
 

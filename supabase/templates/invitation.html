@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Te damos la bienvenida a AquaCoop</title>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #eef4f3">
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #eef4f3"
+    >
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="
+              max-width: 520px;
+              background-color: #ffffff;
+              font-family: Arial, Helvetica, sans-serif;
+              color: #173b46;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  padding: 20px 32px;
+                  background-color: #075b6c;
+                  color: #ffffff;
+                  font-size: 20px;
+                  font-weight: bold;
+                "
+              >
+                AquaCoop
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px; font-size: 16px; line-height: 1.5">
+                <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 1.25">
+                  Te damos la bienvenida a AquaCoop
+                </h1>
+                <p style="margin: 0 0 16px">
+                  Te invitaron a usar AquaCoop, el sistema de agua potable de la OTB.
+                </p>
+                <p style="margin: 0 0 16px">
+                  Para empezar, crea tu contraseña. Después entrarás siempre con este correo:
+                  <strong>{{ .Email }}</strong>
+                </p>
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="margin: 24px 0"
+                >
+                  <tr>
+                    <td style="background-color: #075b6c; border-radius: 6px">
+                      <a
+                        href="{{ .ConfirmationURL }}"
+                        style="
+                          display: inline-block;
+                          padding: 14px 24px;
+                          color: #ffffff;
+                          font-size: 16px;
+                          font-weight: bold;
+                          text-decoration: none;
+                        "
+                        >Crear mi contraseña</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin: 0 0 16px">
+                  El enlace vence en 24 horas y se puede usar una sola vez.
+                </p>
+                <p style="margin: 0 0 4px; font-size: 14px; color: #4a686f">
+                  Si el botón no funciona, copia esta dirección en tu navegador:
+                </p>
+                <p style="margin: 0 0 24px; font-size: 14px; word-break: break-all">
+                  <a href="{{ .ConfirmationURL }}" style="color: #075b6c">{{ .ConfirmationURL }}</a>
+                </p>
+                <p style="margin: 0; font-size: 14px; color: #4a686f">
+                  Si no esperabas esta invitación, puedes ignorar este correo.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
